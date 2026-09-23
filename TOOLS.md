@@ -37,7 +37,7 @@
 |               |              | HaplotypeCaller             | 0.1.0   |
 |               |              | GatherVcfs                  | 0.1.1   |
 |               |              | SplitVcf                    | 0.1.0   |
-|               |              | variantFiltration           | 0.1.0   |
+|               |              | variantFiltration           | 0.1.1   |
 |               |              | mergeVcfs                   | 0.1.0   |
 | jvarkit       | 2026.04.30   | vcfpolyx                    | 0.1.1   |
 | minibwa       | 0.3          | map                         | 0.1.1   |
