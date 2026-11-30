@@ -203,7 +203,7 @@ task computeCoverage {
 		String? outputPath
 		String? name
 
-		String ext = ".coverage.tsv"
+		String ext = "_coverage.tsv"
 
 		String awkExe = "awk"
 		String sortExe = "sort"
@@ -253,7 +253,7 @@ task computeCoverageClamms {
 		String? outputPath
 		String? name
 
-		String ext = ".coverage.bed"
+		String ext = "_coverage.bed"
 
 		String awkExe = "awk"
 		String sortExe = "sort"
