@@ -203,7 +203,7 @@ task computeCoverage {
 		String? outputPath
 		String? name
 
-		String ext = ".Coverage.tsv"
+		String ext = ".coverage.tsv"
 
 		String awkExe = "awk"
 		String sortExe = "sort"
@@ -213,7 +213,7 @@ task computeCoverage {
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
-	String? baseName = if defined(name) then name else sub(basename(bedCovFile),".bed","$1")
+	String? baseName = if defined(name) then name else sub(basename(bedCovFile),"(.*)\\.bed","$1")
 	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{ext}" else "~{baseName}~{ext}"
 
 	command <<<
@@ -263,7 +263,7 @@ task computeCoverageClamms {
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
-	String? baseName = if defined(name) then name else sub(basename(bedCovFile),".bed","$1")
+	String? baseName = if defined(name) then name else sub(basename(bedCovFile),"(.*)\\.bed","$1")
 	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{ext}" else "~{baseName}~{ext}"
 
 	command <<<
