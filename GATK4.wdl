@@ -874,7 +874,7 @@ task haplotypeCaller {
 
 		## Annotation
 		File? dbsnp
-		File? dbsnpIdx = if defined(dbsnp) then  dbsnp + ".tbi" else refFasta # Need to be fixed but it works... Using structs or objects should fixed that
+		File? dbsnpIdx = if defined(dbsnp) then select_first([dbsnp]) + ".tbi" else refFasta # Need to be fixed but it works... Using structs or objects should fixed that
 
 		## Output
 		Boolean createVCFIdx = true
@@ -896,7 +896,7 @@ task haplotypeCaller {
 	String getIntervalsBase = if defined(intervals) then sub(basename(select_first([intervals,""])),subStringIntervals,subStringReplaceIntervals) else ""
 
 	String bn = if length(bam) == 1 then basename(bam[0]) else "MultiSample"
-	String? baseName = if defined(name) then name + getIntervalsBase + subStringReplace else sub(bn,subString,getIntervalsBase + subStringReplace)
+	String? baseName = if defined(name) then select_first([name]) + getIntervalsBase + subStringReplace else sub(bn,subString,getIntervalsBase + subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}"
 
 	command <<<
