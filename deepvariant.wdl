@@ -118,7 +118,7 @@ task deepvariant {
 			--ref ~{refFasta} \
 			--model_type ~{model} \
 			~{default="" "--regions " + bed} \
-			~{true="--postprocess_variants_extra_args" false="" defined(postprocess_variants_extra_args)} ~{default=""  sep="," postprocess_variants_extra_args} \
+			~{if defined(postprocess_variants_extra_args) then "--postprocess_variants_extra_args " else ""} ~{sep="," select_first([postprocess_variants_extra_args, []])} \
 			--num_shards ~{threads} \
 			--output_vcf ~{outputFile}
 	>>>
