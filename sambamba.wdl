@@ -99,7 +99,7 @@ task markdup {
 	}
 
 
-	String sampleName = if defined(sample) then sample else sub(basename(bam),"(\\.bam|\\.sam|\\.cram)","")
+	String? sampleName = if defined(sample) then sample else sub(basename(bam),"(\\.bam|\\.sam|\\.cram)","")
 	String OutputBam = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam"
 	String OutputBai = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam.bai"
 
@@ -228,7 +228,7 @@ task sort {
 	}
 
 
-	String sampleName = if defined(sample) then sample else sub(basename(bam),"(\\.bam|\\.sam|\\.cram)","")
+	String? sampleName = if defined(sample) then sample else sub(basename(bam),"(\\.bam|\\.sam|\\.cram)","")
 	String outputFile = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam"
 
 	command <<<
