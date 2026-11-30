@@ -29,7 +29,7 @@ task get_version {
 
 		Int threads = 1
 		Int memory
-		String apptainer_img = "GATK4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
 
@@ -61,7 +61,7 @@ task get_version {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: GATK4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
 			category: 'System'
 		}
 	}
