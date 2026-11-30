@@ -65,4 +65,4 @@ executable = "apptainer"
 
 # Directory for caching pulled `.sif` images. Relative paths are relative to the
 # output directory. Defaults to `cache/images` in the output directory.
-#image_cache_dir = "/shared/containers/cache"
+image_cache_dir = "/bioinfo/apptainer_sif/"
