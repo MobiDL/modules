@@ -253,8 +253,7 @@ task baseRecalibrator {
 	}
 
 
-	String baseNameIntervals = if defined(bed) then bed else ""
-	String baseIntervals = if defined(bed) then sub(basename(baseNameIntervals),subString_intervals,subStringReplace_intervals) else ""
+	String baseIntervals = if defined(bed) then sub(basename(select_first([bed,""])),subString_intervals,subStringReplace_intervals) else ""
 
 	String? baseName = if defined(name) then name else sub(basename(bam),"\\.(sam|bam|cram)$","")
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}.~{baseIntervals}~{ext}"
@@ -541,8 +540,7 @@ task applyBQSR {
 	}
 
 
-	String baseNameIntervals = if defined(intervals) then intervals else ""
-	String baseIntervals = if defined(intervals) then "." + sub(basename(baseNameIntervals),subString_intervals,subStringReplace_intervals) else ""
+	String baseIntervals = if defined(intervals) then "." + sub(basename(select_first([intervals,""])),subString_intervals,subStringReplace_intervals) else ""
 
 	String? baseName = if defined(name) then name else sub(basename(bam),"(.*)\\.(sam|bam|cram)$","$1")
 	String ext = sub(basename(bam),"(.*)\\.(sam|bam|cram)$","$2")
@@ -729,8 +727,7 @@ task leftAlignIndels {
 	}
 
 
-	String baseNameIntervals = if defined(intervals) then intervals else ""
-	String baseIntervals = if defined(intervals) then sub(basename(baseNameIntervals),"([0-9]+)-scattered.interval_list","\\.$1") else ""
+	String baseIntervals = if defined(intervals) then sub(basename(select_first([intervals,""])),"([0-9]+)-scattered.interval_list","\\.$1") else ""
 
 	String? baseName = if defined(name) then name else sub(basename(bam),"(\\.[0-9]+)?\\.(sam|bam|cram)$","")
 	String ext = sub(basename(bam),"(.*)\\.(sam|bam|cram)$","$2")
@@ -896,8 +893,7 @@ task haplotypeCaller {
 	}
 
 
-	String baseNameIntervals = if defined(intervals) then intervals else ""
-	String getIntervalsBase = if defined(intervals) then sub(basename(baseNameIntervals),subStringIntervals,subStringReplaceIntervals) else ""
+	String getIntervalsBase = if defined(intervals) then sub(basename(select_first([intervals,""])),subStringIntervals,subStringReplaceIntervals) else ""
 
 	String bn = if length(bam) == 1 then basename(bam[0]) else "MultiSample"
 	String? baseName = if defined(name) then name + getIntervalsBase + subStringReplace else sub(bn,subString,getIntervalsBase + subStringReplace)
