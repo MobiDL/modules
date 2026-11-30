@@ -1285,7 +1285,7 @@ task variantFiltration  {
 		String subString = "\\.(vcf)(.gz)?$"
 		String subStringReplace = ".filter"
 
-		Array[Pair[String, String]] filters
+		Map[String, String] filters
 
 		Int threads = 1
 		Int memory
