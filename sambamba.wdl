@@ -100,13 +100,13 @@ task markdup {
 
 
 	String sampleName = if defined(sample) then sample else sub(basename(bam),"(\\.bam|\\.sam|\\.cram)","")
-	String outputBam = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam"
-	String outputBai = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam.bai"
+	String OutputBam = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam"
+	String OutputBai = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam.bai"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputBam}) ]]; then
-			mkdir -p $(dirname ~{outputBam})
+		if [[ ! -d $(dirname ~{OutputBam}) ]]; then
+			mkdir -p $(dirname ~{OutputBam})
 		fi
 
 		~{path_exe} markdup \
@@ -118,13 +118,13 @@ task markdup {
 			~{default="" "--overflow-list-size " + overflowListSize} \
 			~{default="" "--sort-buffer-size " + sortBufferSize} \
 			~{default="" "--io-buffer-size " + bufferSize} \
-			"~{bam}" "~{outputBam}"
+			"~{bam}" "~{OutputBam}"
 
 	>>>
 
 	output {
-		File outputBam = "~{outputBam}"
-		File outputBai = "~{outputBai}"
+		File outputBam = OutputBam
+		File outputBai = OutputBai
 	}
 
 	runtime {
