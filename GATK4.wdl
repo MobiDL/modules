@@ -256,12 +256,12 @@ task baseRecalibrator {
 	String baseIntervals = if defined(bed) then sub(basename(select_first([bed,""])),subString_intervals,subStringReplace_intervals) else ""
 
 	String? baseName = if defined(name) then name else sub(basename(bam),"\\.(sam|bam|cram)$","")
-	String outputFile = "~{outputPath}/~{subdir}/~{baseName}.~{baseIntervals}~{ext}"
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}.~{baseIntervals}~{ext}"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
 		~{path_exe} BaseRecalibrator \
@@ -279,12 +279,12 @@ task baseRecalibrator {
 			--interval-padding ~{intervalsPadding} \
 			--interval-merging-rule ~{true="OVERLAPPING_ONLY" false="ALL" overlappingRule} \
 			--interval-set-rule ~{true="INTERSECTION" false="UNION" intersectionRule} \
-			--output "~{outputFile}"
+			--output "~{OutputFile}"
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
@@ -1180,13 +1180,13 @@ task splitVcfs {
 
 
 	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
-	String outputIndels = "~{outputPath}/~{subdir}/~{baseName}.indels.vcf"
-	String outputSnps = "~{outputPath}/~{subdir}/~{baseName}.snps.vcf"
+	String OutputIndels = "~{outputPath}/~{subdir}/~{baseName}.indels.vcf"
+	String OutputSnps = "~{outputPath}/~{subdir}/~{baseName}.snps.vcf"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputSnps}) ]]; then
-			mkdir -p $(dirname ~{outputSnps})
+		if [[ ! -d $(dirname ~{OutputSnps}) ]]; then
+			mkdir -p $(dirname ~{OutputSnps})
 		fi
 
 		~{path_exe} SplitVcfs \
@@ -1194,14 +1194,14 @@ task splitVcfs {
 			--CREATE_INDEX ~{true="true" false="false" strict} \
 			--MAX_RECORDS_IN_RAM ~{max_records} \
 			--INPUT ~{vcf} \
-			--INDEL_OUTPUT ~{outputIndels} \
-			--SNP_OUTPUT ~{outputSnps}
+			--INDEL_OUTPUT ~{OutputIndels} \
+			--SNP_OUTPUT ~{OutputSnps}
 	>>>
 
 	output {
-		File outputIndels = outputIndels
+		File outputIndels = OutputIndels
 		File? outputIndelsIdx = outputIndels + ".idx"
-		File outputSnps = outputSnps
+		File outputSnps = OutputSnps
 		File? outputSnpsIdx = outputSnps + ".idx"
 	}
 
