@@ -242,7 +242,7 @@ task sort {
 			~{default="" "--tmpdir " + tempDir} \
 			~{default="" "--memory-limit " + memory} \
 			~{default="" "--filter " + filter} \
-			~{default="" true="--sort-by-name" false="--natural-sort" sortByReadName} \
+			~{true="--sort-by-name" false="" sortByReadName} \
 			--compression-level ~{compressionLevel} \
 			~{true="--uncompressed-chunks" false="" uncompressedChuncks} \
 			--out "~{outputFile}" \
