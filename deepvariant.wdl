@@ -93,6 +93,7 @@ task deepvariant {
 		Boolean gunzip = true
 
 		Array[String]? postprocess_variants_extra_args
+		Array[String]? make_examples_extra_args
 
 		File? bed
 		
@@ -119,6 +120,7 @@ task deepvariant {
 			--model_type ~{model} \
 			~{default="" "--regions " + bed} \
 			~{if defined(postprocess_variants_extra_args) then "--postprocess_variants_extra_args " else ""} ~{sep="," select_first([postprocess_variants_extra_args, []])} \
+			~{if defined(make_examples_extra_args) then "--make_examples_extra_args " else ""} ~{sep="," select_first([make_examples_extra_args, []])} \
 			--num_shards ~{threads} \
 			--output_vcf ~{outputFile}
 	>>>
