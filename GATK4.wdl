@@ -1491,7 +1491,7 @@ task bedToPicardIntervalList {
 		String path_exe = "gatk"
 
 		File refDict
-		File inBed
+		File bed
 		Boolean bait = false
 
 		String outputPath = "."
@@ -1509,10 +1509,10 @@ task bedToPicardIntervalList {
 
 	command <<<
 
-		cp ~{inBed} ~{BedOut}
+		cp ~{bed} ~{BedOut}
 
 		~{path_exe} BedToIntervalList \
-			-I ~{inBed} \
+			-I ~{bed} \
 			-O ~{OutFile} \
 			-SD ~{refDict}
 
