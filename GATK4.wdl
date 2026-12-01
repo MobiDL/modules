@@ -1479,3 +1479,53 @@ task mergeVcfs  {
 	}
 }
 
+task bedToPicardIntervalList {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		# https://software.broadinstitute.org/gatk/documentation/tooldocs/current/picard_util_BedToIntervalList.php
+		String path_exe = "gatk"
+
+		File refDict
+		File inBed
+		Boolean bait = false
+
+		String outputPath = "."
+		String subdir = ""
+		#String? name  # Output files names hard-written bellow
+		String? suffix = if bait then ".Bait" else ""
+
+		Int threads
+		Int memory
+		String apptainer_img = "gatk4:4.6.2.0"
+	}
+	#String? baseName = if defined(name) then name else sub(basename(inBed),"(.*)\\.bed","$1")  # Output files names hard-written bellow
+	String OutFile = "~{outputPath}/~{subdir}/" + "picard" + "~{suffix}.interval_list"
+	String BedOut = "~{outputPath}/~{subdir}/" + "Intervals" + "~{suffix}.bed"
+
+	command <<<
+
+		cp ~{inBed} ~{BedOut}
+
+		~{path_exe} BedToIntervalList \
+			-I ~{inBed} \
+			-O ~{OutFile} \
+			-SD ~{refDict}
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File picardIntervals = "~{OutFile}"
+		File bedIntervals = "~{BedOut}"
+	}
+}

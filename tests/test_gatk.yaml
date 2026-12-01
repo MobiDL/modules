@@ -11,3 +11,14 @@
   files:
     - path: out-miniwdl/out/outputFile/test.intervals
       md5sum: 7b4c88c1b8f0bcc27961e372a3048322
+
+# Using GATK util 'BedToIntervalList' (task called 'bedToPicardIntervalList' in MobiDL v1)
+- name: GATK4 bedToPicardIntervalList
+  tags:
+    - task_level
+    - gatk4
+    - bedToIntervalList
+  command: bash -c "tsk=bedToPicardIntervalList && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/gatk4/bedToPicardIntervalList_inputs.json --task $tsk GATK4.wdl"
+  files:
+    - path: out-miniwdl/out/picardIntervals/picard.interval_list
+      md5sum: 67e6125272eaf01885ccb7400c0d1ec3
