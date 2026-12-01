@@ -1,0 +1,13 @@
+# /!\ Before running tests: isolate task in 'temp.wdl'
+# /!\ For 'special' tests to work, have to use 'pytest --kwd --basetemp=/tmp'
+
+# Awk-based version 'BED to GATK interval' (task called 'bedToGatkIntervalList' in MobiDL v1)
+- name: GATK4 bedToGatkIntervalList
+  tags:
+    - task_level
+    - gatk4
+    - bedToIntervalList
+  command: bash -c "tsk=convertBedToIntervals && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/gatk4/bedToGatkIntervalList_inputs.json --task $tsk utilities.wdl"
+  files:
+    - path: out-miniwdl/out/outputFile/test.intervals
+      md5sum: 7b4c88c1b8f0bcc27961e372a3048322
