@@ -135,7 +135,7 @@ task convertBedToIntervals {
 	input {
 		File inBed
 
-		String? outputPath
+		String outputPath = "."
 		String? name
 
 		String ext =".intervals"
@@ -145,8 +145,8 @@ task convertBedToIntervals {
 	}
 
 
-	String outputName = if defined(name) then name else sub(basename(inBed),".bed", "")
-	String OutputFile = if defined(outputPath) then outputPath + "/" + outputName + ext else outputName + ext
+	String? outputName = if defined(name) then name else sub(basename(inBed),".bed", "")
+	String OutputFile = "~{outputPath}/~{outputName}{ext}"
 
 	command <<<
 
@@ -223,8 +223,8 @@ task makeLink {
 	}
 
 
-	String outputName = if defined(name) then name else basename(inFile)
-	String OutputFile = outputPath + "/" + outputName
+	String? outputName = if defined(name) then name else basename(inFile)
+	String OutputFile = "~{outputPath}/~{outputName}"
 
 	command <<<
 
@@ -308,11 +308,11 @@ task concatenateFiles {
 	# String? baseName = if defined(name) then name else sub(basename(in[0]),subString,subStringReplace)
 	# String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
-	String cmd_exe = if defined(exe) then exe else if gzip then "zcat" else "cat"
+	String? cmd_exe = if defined(exe) then exe else if gzip then "zcat" else "cat"
 	String compress = if gzip then " | gzip " else ""
 
-	String baseNameTemp = if defined(name) then name else sub(basename(inFiles[0]),subString,subStringReplace)
-	String? baseName = if gzip then sub(baseNameTemp,ext,"") else "~{baseNameTemp}~{ext}"
+	String? baseNameTemp = if defined(name) then name else sub(basename(inFiles[0]),subString,subStringReplace)
+	String? baseName = if gzip then sub(select_first([baseNameTemp,""]),ext,"") else "~{baseNameTemp}~{ext}"
 	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	command <<<
@@ -439,10 +439,10 @@ task wget {
 			~{true="--convert-links" false="" convertLinks} \
 			~{true="--mirror" false="" mirror} \
 			~{true="--page-requisites" false="" pageRequisites} \
-			~{true="--accept" false="" extAcceptDefined} ~{default="" sep="," extAccept} \
-			~{true="--reject" false="" extRejectDefined} ~{default="" sep="," extReject} \
-			~{true="--include-directories" false="" repAcceptDefined} ~{default="" sep="," repAccept} \
-			~{true="--exclude-directories" false="" repRejectDefined} ~{default="" sep="," repReject} \
+			~{true="--accept" false="" extAcceptDefined} ~{sep="," select_first([extAccept,[]])} \
+			~{true="--reject" false="" extRejectDefined} ~{sep="," select_first([extReject,[]])} \
+			~{true="--include-directories" false="" repAcceptDefined} ~{sep="," select_first([repAccept,[]])} \
+			~{true="--exclude-directories" false="" repRejectDefined} ~{sep="," select_first([repReject,[]])} \
 			~{inURL} \
 			-O ~{OutputFile}
 
@@ -576,8 +576,8 @@ task gzip {
 	}
 
 
-	String baseNameTemp = if defined(name) then name else sub(basename(inFile),subString,subStringReplace)
-	String? baseName = if decompress then sub(baseNameTemp,ext,"") else "~{baseNameTemp}~{ext}"
+	String? baseNameTemp = if defined(name) then name else sub(basename(inFile),subString,subStringReplace)
+	String? baseName = if decompress then sub(select_first([baseNameTemp,""]),ext,"") else "~{baseNameTemp}~{ext}"
 	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	command <<<
