@@ -1529,3 +1529,64 @@ task bedToPicardIntervalList {
 		File bedIntervals = "~{BedOut}"
 	}
 }
+
+task collectHsMetrics {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "gatk"
+
+		File bam
+		File bamIndex
+		File targetIntervals
+		File baitIntervals = targetIntervals
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(bam)(.gz)?$"
+		String subStringReplace = ""
+		String suffix = "_hs_metrics"
+
+		File refFasta
+		File refFai
+		Int coverageCap = 1000
+
+		Int threads = 1
+		Int memory
+		String apptainer_img = "gatk4:4.6.2.0"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}.txt"
+
+	command <<<
+
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
+		fi
+
+		~{path_exe} CollectHsMetrics \
+			-R ~{refFasta} \
+			-I ~{bam} \
+			-O ~{OutputFile} \
+			--BAIT_INTERVALS "~{baitIntervals}" \
+			--TARGET_INTERVALS "~{targetIntervals}" \
+			--COVERAGE_CAP "~{coverageCap}"
+
+	>>>
+
+	output {
+		File outputFile = OutputFile
+	}
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+}
