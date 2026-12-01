@@ -1591,6 +1591,12 @@ task collectHsMetrics {
 	}
 }
 
+###########
+# USELESS #
+###########
+# GATK 'collectMultipleMetrics' already generates 'insert_size' metrics ???
+# (but MobiDL v1 run also 'collectInsertSizeMetrics', with different filenames)
+#
 task collectInsertSizeMetrics {
 		meta {
 				author: "David BAUX"
