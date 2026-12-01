@@ -133,7 +133,7 @@ task convertBedToIntervals {
 	}
 
 	input {
-		File in
+		File inBed
 
 		String? outputPath
 		String? name
@@ -145,7 +145,7 @@ task convertBedToIntervals {
 	}
 
 
-	String outputName = if defined(name) then name else sub(basename(in),".bed", "")
+	String outputName = if defined(name) then name else sub(basename(inBed),".bed", "")
 	String outputFile = if defined(outputPath) then outputPath + "/" + outputName + ext else outputName + ext
 
 	command <<<
@@ -154,7 +154,7 @@ task convertBedToIntervals {
 			mkdir -p $(dirname ~{outputFile})
 		fi
 
-		grep -E -v "^track|^browser|^#" ~{in} | \
+		grep -E -v "^track|^browser|^#" ~{inBed} | \
 		awk -F "\t" '{
 			if($2 == $3){
 				$3++
@@ -175,7 +175,7 @@ task convertBedToIntervals {
 	}
 
 	parameter_meta {
-		in: {
+		inBed: {
 			description: 'Input bed to convert.',
 			category: 'Required'
 		}
@@ -184,7 +184,7 @@ task convertBedToIntervals {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Basename of the output file. [default: sub(basename(in), ".bed")]',
+			description: 'Basename of the output file. [default: sub(basename(inbed), ".bed")]',
 			category: 'Output path/name option'
 		}
 		ext: {
@@ -211,7 +211,7 @@ task makeLink {
 	}
 
 	input {
-		File in
+		File inFile
 
 		String outputPath = "."
 		String? name
@@ -223,7 +223,7 @@ task makeLink {
 	}
 
 
-	String outputName = if defined(name) then name else basename(in)
+	String outputName = if defined(name) then name else basename(inFile)
 	String outputFile = outputPath + "/" + outputName
 
 	command <<<
@@ -235,7 +235,7 @@ task makeLink {
 		if [[ ! -f ~{outputFile} ]]; then
 			ln \
 				~{true="-s" false="" softLink} \
-				~{in} \
+				~{inFile} \
 				~{outputFile}
 		else
 			1>&2 echo "[WARN][$(date +'%Y-%m-%d')] Link of ~{outputFile} failed : file already exist !"
@@ -253,7 +253,7 @@ task makeLink {
 	}
 
 	parameter_meta {
-		in: {
+		inFile: {
 			description: 'Input bed to convert.',
 			category: 'Required'
 		}
@@ -262,7 +262,7 @@ task makeLink {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Basename of the output file. [default: basename(in)]',
+			description: 'Basename of the output file. [default: basename(inFile)]',
 			category: 'Output path/name option'
 		}
 		softLink: {
@@ -290,7 +290,7 @@ task concatenateFiles {
 
 	input {
 		String? exe
-		Array[File] in
+		Array[File] inFiles
 
 		Boolean gzip = false
 
@@ -311,7 +311,7 @@ task concatenateFiles {
 	String cmd_exe = if defined(exe) then exe else if gzip then "zcat" else "cat"
 	String compress = if gzip then " | gzip " else ""
 
-	String baseNameTemp = if defined(name) then name else sub(basename(in[0]),subString,subStringReplace)
+	String baseNameTemp = if defined(name) then name else sub(basename(inFiles[0]),subString,subStringReplace)
 	String? baseName = if gzip then sub(baseNameTemp,ext,"") else "~{baseNameTemp}~{ext}"
 	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
@@ -323,7 +323,7 @@ task concatenateFiles {
 			mkdir -p $(dirname ~{outputFile})
 		fi
 
-		~{cmd_exe} ~{sep=" " in} ~{compress} > "~{outputFile}"
+		~{cmd_exe} ~{sep=" " inFiles} ~{compress} > "~{outputFile}"
 
 	>>>
 
@@ -341,7 +341,7 @@ task concatenateFiles {
 			description: 'Executable to launch [Default: cat or zcat].',
 			category: 'Required'
 		}
-		in: {
+		inFiles: {
 			description: 'Array of files.',
 			category: 'Required'
 		}
@@ -354,7 +354,7 @@ task concatenateFiles {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Name of the output file. [default: sub(basename(in[0]),subString,"")]',
+			description: 'Name of the output file. [default: sub(Files[0]),subString,"")]',
 			category: 'Output path/name option'
 		}
 		subString: {
@@ -387,7 +387,7 @@ task wget {
 	input {
 		String path_exe = "wget"
 
-		String in
+		String inURL
 		String? outputPath
 		String? name
 		String subString = ".*/(.*)$"
@@ -414,7 +414,7 @@ task wget {
 	}
 
 
-	String? baseName = if defined(name) then name else sub(in,subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(inURL,subString,subStringReplace)
 	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	Boolean extAcceptDefined = defined(extAccept)
@@ -443,7 +443,7 @@ task wget {
 			~{true="--reject" false="" extRejectDefined} ~{default="" sep="," extReject} \
 			~{true="--include-directories" false="" repAcceptDefined} ~{default="" sep="," repAccept} \
 			~{true="--exclude-directories" false="" repRejectDefined} ~{default="" sep="," repReject} \
-			~{in} \
+			~{inURL} \
 			-O ~{outputFile}
 
 	>>>
@@ -462,7 +462,7 @@ task wget {
 			description: 'Path used as executable [default: "wget"]',
 			category: 'System'
 		}
-		in: {
+		inURL: {
 			description: 'Url of the input file.',
 			category: 'Required'
 		}
@@ -471,7 +471,7 @@ task wget {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Name of the output file. [default: sub(basename(in),subString,subStringReplace)]',
+			description: 'Name of the output file. [default: sub(basename(inURL),subString,subStringReplace)]',
 			category: 'Output path/name option'
 		}
 		subString: {
@@ -560,7 +560,7 @@ task gzip {
 	input {
 		String path_exe = "gzip"
 
-		String in
+		String inFile
 		String? outputPath
 		String? name
 		String subString = ""
@@ -576,7 +576,7 @@ task gzip {
 	}
 
 
-	String baseNameTemp = if defined(name) then name else sub(basename(in),subString,subStringReplace)
+	String baseNameTemp = if defined(name) then name else sub(basename(inFile),subString,subStringReplace)
 	String? baseName = if decompress then sub(baseNameTemp,ext,"") else "~{baseNameTemp}~{ext}"
 	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
@@ -590,7 +590,7 @@ task gzip {
 			~{true="--decompress" false="" decompress} \
 			-~{levelCompression} \
 			--stdout \
-			~{in} \
+			~{inFile} \
 			> ~{outputFile}
 
 	>>>
@@ -609,7 +609,7 @@ task gzip {
 			description: 'Path used as executable [default: "gzip"]',
 			category: 'System'
 		}
-		in: {
+		inFile: {
 			description: 'Path of the input file.',
 			category: 'Required'
 		}
@@ -618,7 +618,7 @@ task gzip {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Name of the output file. [default: sub(basename(in),subString,subStringReplace)]',
+			description: 'Name of the output file. [default: sub(basename(inFile),subString,subStringReplace)]',
 			category: 'Output path/name option'
 		}
 		subString: {
@@ -662,7 +662,7 @@ task sortgtf {
 	}
 
 	input {
-		String in
+		String inGTF
 		String? outputPath
 		String? name
 		String subString = ".(gtf|gff)$"
@@ -673,7 +673,7 @@ task sortgtf {
 	}
 
 
-	String? baseName = if defined(name) then name else sub(basename(in),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(inGTF),subString,subStringReplace)
 	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	command <<<
@@ -682,7 +682,7 @@ task sortgtf {
 			mkdir -p $(dirname ~{outputFile})
 		fi
 
-		(grep -v "Parent=" ~{in}|sort -k1,1 -k4,4n -k5,5n;grep "Parent=" ~{in}|sort -k1,1 -k4,4n -k5,5n)| sort -k1,1 -k4,4n -s > ~{outputFile}
+		(grep -v "Parent=" ~{inGTF}|sort -k1,1 -k4,4n -k5,5n;grep "Parent=" ~{inGTF}|sort -k1,1 -k4,4n -k5,5n)| sort -k1,1 -k4,4n -s > ~{outputFile}
 
 	>>>
 
@@ -696,7 +696,7 @@ task sortgtf {
 	}
 
 	parameter_meta {
-		in: {
+		inGTF: {
 			description: 'Path of the input file.',
 			category: 'Required'
 		}
@@ -705,7 +705,7 @@ task sortgtf {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Name of the output file. [default: sub(basename(in),subString,subStringReplace)]',
+			description: 'Name of the output file. [default: sub(basename(inGTF),subString,subStringReplace)]',
 			category: 'Output path/name option'
 		}
 		subString: {
@@ -737,7 +737,7 @@ task fai2bed {
 	}
 
 	input {
-		String in
+		String inFai
 		String? outputPath
 		String? name
 		String subString = "\\.?(fa)?(sta)?\\.fai$"
@@ -748,7 +748,7 @@ task fai2bed {
 	}
 
 
-	String? baseName = if defined(name) then name else sub(basename(in),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(inFai),subString,subStringReplace)
 	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	command <<<
@@ -757,7 +757,7 @@ task fai2bed {
 			mkdir -p $(dirname ~{outputFile})
 		fi
 
-		awk 'BEGIN {FS="\t"}; {print $1 FS "0" FS $2}' ~{in} > ~{outputFile}
+		awk 'BEGIN {FS="\t"}; {print $1 FS "0" FS $2}' ~{inFai} > ~{outputFile}
 
 	>>>
 
@@ -771,7 +771,7 @@ task fai2bed {
 	}
 
 	parameter_meta {
-		in: {
+		inFai: {
 			description: 'Path of the input file.',
 			category: 'Required'
 		}
@@ -780,7 +780,7 @@ task fai2bed {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Name of the output file. [default: sub(basename(in),subString,subStringReplace)]',
+			description: 'Name of the output file. [default: sub(basename(inFai),subString,subStringReplace)]',
 			category: 'Output path/name option'
 		}
 		subString: {
@@ -890,7 +890,7 @@ task nanoVar2Bed {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Name of the output file. [default: sub(basename(in),subString,subStringReplace)]',
+			description: 'Name of the output file. [default: sub(basename(inputNanovar),subString,subStringReplace)]',
 			category: 'Output path/name option'
 		}
 		subString: {
@@ -1011,7 +1011,7 @@ task getColumn {
 	}
 
 	input {
-		File in
+		File inFile
 
 		String ofs = "\\t"
 		String fs = "\\t"
@@ -1035,7 +1035,7 @@ task getColumn {
 			if ($~{default="0" columnSkip} ~ reskip) { next };
 			if ($~{default="0" columnKept} ~ rekept) { print $~{sep=",$" column}; };
 
-		}' ~{in} ~{true="| uniq" false="" uniq}
+		}' ~{inFile} ~{true="| uniq" false="" uniq}
 	>>>
 
 	output {
@@ -1048,7 +1048,7 @@ task getColumn {
 	}
 
 	parameter_meta {
-		in: {
+		inFile: {
 			description: 'Path to the input file',
 			category: 'Required'
 		}
@@ -1104,7 +1104,7 @@ task filterBEDOnName {
 	}
 
 	input {
-		File in
+		File inBed
 
 		Array[String] names
 		Int? nbCol
@@ -1119,7 +1119,7 @@ task filterBEDOnName {
 		retained_regions = ["~{sep='","' names}"]
 		nb_col = ~{default="None" nbCol}
 
-		with open("~{in}") as FH_in:
+		with open("~{inBed}") as FH_in:
 			for line in FH_in:
 				if line.startswith("browser ") or line.startswith("track ") or line.startswith("#"):
 					print(line.rstrip())
@@ -1142,7 +1142,7 @@ task filterBEDOnName {
 	}
 
 	parameter_meta {
-		in: {
+		inBed: {
 			description: 'Path to the input file',
 			category: 'Required'
 		}
@@ -1174,7 +1174,7 @@ task printStringtoFile {
 	}
 
 	input {
-		String in
+		String inString
 		String outFile
 
 		Boolean Append = false
@@ -1191,7 +1191,7 @@ task printStringtoFile {
 		if [[ ! -d $(dirname ~{outFile}) ]]; then
 			mkdir -p $(dirname ~{outFile})
 		fi
-		echo "~{in}" ~{to} ~{outFile}
+		echo "~{inString}" ~{to} ~{outFile}
 		echo "----" >> ~{outFile}
 	>>>
 
