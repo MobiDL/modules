@@ -142,8 +142,8 @@ task convertBedToIntervals {
 
 		Int threads = 1
 		Int memory
+		String? apptainer_img = "ubuntu:22.04"
 	}
-
 
 	String? outputName = if defined(name) then name else sub(basename(inBed),".bed", "")
 	String OutputFile = "~{outputPath}/~{outputName}~{ext}"
@@ -172,6 +172,7 @@ task convertBedToIntervals {
 	runtime {
 		cpu: threads
 		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -197,6 +198,10 @@ task convertBedToIntervals {
 		}
 		memory: {
 			description: 'Sets the total memory to use (Int in bytes)',
+			category: 'System'
+		}
+		apptainer_img: {
+			description: 'Sets the apptainer image you want to use [default: ubuntu:22.04]',
 			category: 'System'
 		}
 	}
