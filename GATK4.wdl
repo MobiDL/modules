@@ -1608,6 +1608,7 @@ task collectInsertSizeMetrics {
 				String path_exe = "gatk"
 
 				File refFasta
+				File refFai
 				File bam
 				File bamIndex
 
@@ -1665,6 +1666,7 @@ task collectMultipleMetrics {
 				String path_exe = "gatk"
 
 				File refFasta
+				File refFai
 				File bam
 				File bamIndex
 
