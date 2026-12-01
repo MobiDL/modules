@@ -199,15 +199,17 @@ task bedcov {
 	input {
 		String path_exe = "samtools"
 
-		String? name
-		String outputPath = "."
-		String subdir = ""
 		File intervalBedFile
 		File bam
 		File bamIndex
 		Int minCovBamQual = 20
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
 		String subString = "\\.(bam)(.gz)?$"
 		String subStringReplace = ""
+		String suffix = "_bedcov.bed"
 
 		Int threads
 		Int memory
@@ -215,7 +217,7 @@ task bedcov {
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
-	String OutputBedcov = "~{outputPath}/~{subdir}/~{baseName}_bedcov.bed"
+	String OutputBedcov = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
 
 	command <<<
 
@@ -224,9 +226,9 @@ task bedcov {
 		fi
 
 		~{path_exe} bedcov -Q ~{minCovBamQual} \
-		~{intervalBedFile} \
-		~{bam} \
-		> ~{OutputBedcov}
+			~{intervalBedFile} \
+			~{bam} \
+			> ~{OutputBedcov}
 
 	>>>
 

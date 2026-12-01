@@ -197,24 +197,25 @@ task computeCoverage {
 	}
 
 	input {
+		String awkExe = "awk"
+		String sortExe = "sort"
 
 		File bedCovFile
 
-		String? outputPath
+		String outputPath = "."
+		String subdir = ""
 		String? name
-
-		String ext = "_coverage.tsv"
-
-		String awkExe = "awk"
-		String sortExe = "sort"
+		String subString = "\\.bed$"
+		String subStringReplace = ""
+		String suffix = "_coverage.tsv"
 
 		Int threads = 1
 		Int memory
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
-	String? baseName = if defined(name) then name else sub(basename(bedCovFile),"(.*)\\.bed","$1")
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{ext}" else "~{baseName}~{ext}"
+	String? baseName = if defined(name) then name else sub(basename(bedCovFile),subString,subStringReplace)
+	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{suffix}" else "~{baseName}~{suffix}"
 
 	command <<<
 
@@ -250,10 +251,12 @@ task computeCoverageClamms {
 	input {
 		File bedCovFile
 
-		String? outputPath
+		String outputPath = "."
+		String subdir = ""
 		String? name
-
-		String ext = "_coverage.bed"
+		String subString = "\\.bed$"
+		String subStringReplace = ""
+		String suffix = "_coverage.bed"
 
 		String awkExe = "awk"
 		String sortExe = "sort"
@@ -263,8 +266,8 @@ task computeCoverageClamms {
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
-	String? baseName = if defined(name) then name else sub(basename(bedCovFile),"(.*)\\.bed","$1")
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{ext}" else "~{baseName}~{ext}"
+	String? baseName = if defined(name) then name else sub(basename(bedCovFile),subString,subStringReplace)
+	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{suffix}" else "~{baseName}~{suffix}"
 
 	command <<<
 
