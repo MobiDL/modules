@@ -32,3 +32,22 @@
   files:
     - path: out-miniwdl/out/outputFile/sample_hs_metrics.txt
       # md5sum: Cannot checksum cuz date inside file
+
+- name: collectMultipleMetrics
+  tags:
+    - task_level
+    - gatk4
+    - collectMultipleMetrics
+  command: bash -c "tsk=collectMultipleMetrics && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/gatk4/${tsk}_inputs.json --task $tsk GATK4.wdl"
+  files:
+    - path: out-miniwdl/out/outputFile/sample_hs_metrics.txt
+    - path: out-miniwdl/out/alignmentSummaryMetricsTxt/sample.alignment_summary_metrics
+    - path: out-miniwdl/out/baseDistributionByCycleMetricsTxt/sample.base_distribution_by_cycle_metrics
+    - path: out-miniwdl/out/baseDistributionByCycleMetricsPdf/sample.base_distribution_by_cycle.pdf
+    - path: out-miniwdl/out/insertSizeMetricsTxt/sample.insert_size_metrics
+    - path: out-miniwdl/out/insertSizeMetricsPdf/sample.insert_size_histogram.pdf
+    - path: out-miniwdl/out/qualityByCycleMetricsTxt/sample.quality_by_cycle_metrics
+    - path: out-miniwdl/out/qualityByCycleMetricsPdf/sample.quality_by_cycle.pdf
+    - path: out-miniwdl/out/qualityDistributionMetricsTxt/sample.quality_distribution_metrics
+    - path: out-miniwdl/out/qualityDistributionMetricsPdf/sample.quality_distribution.pdf
+      # md5sum: Cannot checksum cuz date inside file
