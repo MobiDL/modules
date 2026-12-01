@@ -146,12 +146,12 @@ task convertBedToIntervals {
 
 
 	String outputName = if defined(name) then name else sub(basename(inBed),".bed", "")
-	String outputFile = if defined(outputPath) then outputPath + "/" + outputName + ext else outputName + ext
+	String OutputFile = if defined(outputPath) then outputPath + "/" + outputName + ext else outputName + ext
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
 		grep -E -v "^track|^browser|^#" ~{inBed} | \
@@ -161,12 +161,12 @@ task convertBedToIntervals {
 			}
 			$2++;
 			print $1":"$2"-"$3;
-		}' > ~{outputFile}
+		}' > ~{OutputFile}
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
@@ -224,27 +224,27 @@ task makeLink {
 
 
 	String outputName = if defined(name) then name else basename(inFile)
-	String outputFile = outputPath + "/" + outputName
+	String OutputFile = outputPath + "/" + outputName
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
-		if [[ ! -f ~{outputFile} ]]; then
+		if [[ ! -f ~{OutputFile} ]]; then
 			ln \
 				~{true="-s" false="" softLink} \
 				~{inFile} \
-				~{outputFile}
+				~{OutputFile}
 		else
-			1>&2 echo "[WARN][$(date +'%Y-%m-%d')] Link of ~{outputFile} failed : file already exist !"
+			1>&2 echo "[WARN][$(date +'%Y-%m-%d')] Link of ~{OutputFile} failed : file already exist !"
 		fi
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
@@ -313,22 +313,22 @@ task concatenateFiles {
 
 	String baseNameTemp = if defined(name) then name else sub(basename(inFiles[0]),subString,subStringReplace)
 	String? baseName = if gzip then sub(baseNameTemp,ext,"") else "~{baseNameTemp}~{ext}"
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
+	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	command <<<
 		echo "name: ~{name}"
 		echo "baseNameTemp: ~{baseNameTemp}"
 		echo "baseName: ~{baseName}"
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
-		~{cmd_exe} ~{sep=" " inFiles} ~{compress} > "~{outputFile}"
+		~{cmd_exe} ~{sep=" " inFiles} ~{compress} > "~{OutputFile}"
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
@@ -415,7 +415,7 @@ task wget {
 
 
 	String? baseName = if defined(name) then name else sub(inURL,subString,subStringReplace)
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
+	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	Boolean extAcceptDefined = defined(extAccept)
 	Boolean extRejectDefined = defined(extReject)
@@ -424,8 +424,8 @@ task wget {
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
 		~{path_exe} \
@@ -444,12 +444,12 @@ task wget {
 			~{true="--include-directories" false="" repAcceptDefined} ~{default="" sep="," repAccept} \
 			~{true="--exclude-directories" false="" repRejectDefined} ~{default="" sep="," repReject} \
 			~{inURL} \
-			-O ~{outputFile}
+			-O ~{OutputFile}
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
@@ -578,12 +578,12 @@ task gzip {
 
 	String baseNameTemp = if defined(name) then name else sub(basename(inFile),subString,subStringReplace)
 	String? baseName = if decompress then sub(baseNameTemp,ext,"") else "~{baseNameTemp}~{ext}"
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
+	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
 		~{path_exe} \
@@ -591,12 +591,12 @@ task gzip {
 			-~{levelCompression} \
 			--stdout \
 			~{inFile} \
-			> ~{outputFile}
+			> ~{OutputFile}
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
@@ -674,20 +674,20 @@ task sortgtf {
 
 
 	String? baseName = if defined(name) then name else sub(basename(inGTF),subString,subStringReplace)
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
+	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
-		(grep -v "Parent=" ~{inGTF}|sort -k1,1 -k4,4n -k5,5n;grep "Parent=" ~{inGTF}|sort -k1,1 -k4,4n -k5,5n)| sort -k1,1 -k4,4n -s > ~{outputFile}
+		(grep -v "Parent=" ~{inGTF}|sort -k1,1 -k4,4n -k5,5n;grep "Parent=" ~{inGTF}|sort -k1,1 -k4,4n -k5,5n)| sort -k1,1 -k4,4n -s > ~{OutputFile}
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
@@ -749,20 +749,20 @@ task fai2bed {
 
 
 	String? baseName = if defined(name) then name else sub(basename(inFai),subString,subStringReplace)
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
+	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
-		awk 'BEGIN {FS="\t"}; {print $1 FS "0" FS $2}' ~{inFai} > ~{outputFile}
+		awk 'BEGIN {FS="\t"}; {print $1 FS "0" FS $2}' ~{inFai} > ~{OutputFile}
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
@@ -823,7 +823,7 @@ task nanoVar2Bed {
 
 
 	String? baseName = if defined(name) then name else sub(basename(inputNanovar),subString,subStringReplace)
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
+	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}" else "~{baseName}"
 
 	command <<<
 
@@ -867,12 +867,12 @@ task nanoVar2Bed {
 					}
 				}
 			}
-		}' | sort -k1,1 -k2,2n > ~{outputFile}
+		}' | sort -k1,1 -k2,2n > ~{OutputFile}
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
