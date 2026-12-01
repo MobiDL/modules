@@ -1590,3 +1590,126 @@ task collectHsMetrics {
 		container: "~{apptainer_img}"
 	}
 }
+
+task collectInsertSizeMetrics {
+		meta {
+				author: "David BAUX"
+				email: "d-baux(at)chu-montpellier.fr"
+				version: "0.0.1"
+				date: "2023-09-04"
+		}
+		input {
+				String path_exe = "gatk"
+
+				File refFasta
+				File bam
+				File bamIndex
+
+				String outputPath = "."
+				String subdir = ""
+				String? name
+				String subString = "\\.(bam)(.gz)?$"
+				String subStringReplace = ""
+				String suffix = "_insertsize_metrics.txt"
+
+				Int threads
+				Int memory
+				String apptainer_img = "gatk4:4.6.2.0"
+		}
+
+		String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+		String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+		String OutputPDF = "~{outputPath}/~{subdir}/~{baseName}_insertsize_metrics.pdf"
+
+		command <<<
+
+			if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+				mkdir -p $(dirname "~{OutputFile}")
+			fi
+
+			~{path_exe} CollectInsertSizeMetrics \
+				-R "~{refFasta}" \
+				-I "~{bam}" \
+				-H "~{OutputPDF}" \
+				-O "~{OutputFile}" \
+				-M 0.5
+
+		>>>
+
+		runtime {
+				cpu: threads
+				requested_memory_mb_per_core: memory
+				container: "~{apptainer_img}"
+		}
+
+		output {
+				File insertSizeMetricsTxt  = "~{OutputFile}"
+				File insertSizeMetricsPdf  = "~{OutputPDF}"
+		}
+}
+
+task collectMultipleMetrics {
+		meta {
+				author: "David BAUX"
+				email: "d-baux(at)chu-montpellier.fr"
+				version: "0.0.1"
+				date: "2023-09-04"
+		}
+		input {
+				String path_exe = "gatk"
+
+				File refFasta
+				File bam
+				File bamIndex
+
+				String outputPath = "."
+				String subdir = ""
+				String? name
+				String subString = "\\.(bam)(.gz)?$"
+				String subStringReplace = ""
+				String suffix = "_multiple_metrics"
+
+				Int threads
+				Int memory
+				String apptainer_img = "gatk4:4.6.2.0"
+		}
+
+		String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+		String OutPrefix = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+		command <<<
+
+			if [[ ! -d $(dirname "~{OutPrefix}") ]]; then
+				mkdir -p $(dirname "~{OutPrefix}")
+			fi
+
+			~{path_exe} CollectMultipleMetrics \
+				-I "~{bam}" \
+				-R "~{refFasta}" \
+				-O "~{OutPrefix}" \
+				--PROGRAM CollectAlignmentSummaryMetrics \
+				--PROGRAM CollectBaseDistributionByCycle \
+				--PROGRAM CollectInsertSizeMetrics \
+				--PROGRAM MeanQualityByCycle \
+				--PROGRAM QualityScoreDistribution
+
+		>>>
+
+		runtime {
+				cpu: threads
+				requested_memory_mb_per_core: memory
+				container: "~{apptainer_img}"
+		}
+
+		output {
+			File alignmentSummaryMetricsTxt = "~{OutPrefix}.alignment_summary_metrics"
+			File baseDistributionByCycleMetricsTxt = "~{OutPrefix}.base_distribution_by_cycle_metrics"
+			File baseDistributionByCycleMetricsPdf = "~{OutPrefix}.base_distribution_by_cycle.pdf"
+			File insertSizeMetricsTxt = "~{OutPrefix}.insert_size_metrics"
+			File insertSizeMetricsPdf = "~{OutPrefix}.insert_size_histogram.pdf"
+			File qualityByCycleMetricsTxt = "~{OutPrefix}.quality_by_cycle_metrics"
+			File qualityByCycleMetricsPdf = "~{OutPrefix}.quality_by_cycle.pdf"
+			File qualityDistributionMetricsTxt = "~{OutPrefix}.quality_distribution_metrics"
+			File qualityDistributionMetricsPdf = "~{OutPrefix}.quality_distribution.pdf"
+		}
+}
