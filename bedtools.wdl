@@ -215,22 +215,22 @@ task computeCoverage {
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(bedCovFile),subString,subStringReplace)
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{suffix}" else "~{baseName}~{suffix}"
+	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{suffix}" else "~{baseName}~{suffix}"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
 		~{sortExe} -k1,1 -k2,2n -k3,3n ~{bedCovFile} \
-		| ~{awkExe} 'BEGIN {OFS="\t"}{a=($3-$2+1);b=($7/a);print $1,$2,$3,$4,b,"+","+"}' \
-		> "~{outputFile}"
+			| ~{awkExe} 'BEGIN {OFS="\t"}{a=($3-$2+1);b=($7/a);print $1,$2,$3,$4,b,"+","+"}' \
+			> "~{OutputFile}"
 
 	>>>
 
 	output {
-		File tsvCoverageFile = "~{outputFile}"
+		File outputFile = "~{OutputFile}"
 	}
 
 	runtime {
@@ -267,22 +267,22 @@ task computeCoverageClamms {
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(bedCovFile),subString,subStringReplace)
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{suffix}" else "~{baseName}~{suffix}"
+	String OutputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{suffix}" else "~{baseName}~{suffix}"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
 		~{sortExe} -k1,1 -k2,2n -k3,3n ~{bedCovFile} \
-		| ~{awkExe} '{ printf "%s\t%d\t%d\t%.6g\n", $1, $2, $3, $NF/($3-$2); }' \
-		> "~{outputFile}"
+			| ~{awkExe} '{ printf "%s\t%d\t%d\t%.6g\n", $1, $2, $3, $NF/($3-$2); }' \
+			> "~{OutputFile}"
 
 	>>>
 
 	output {
-		File clammsCoverageFile = "~{outputFile}"
+		File outputFile = "~{OutputFile}"
 	}
 
 	runtime {
