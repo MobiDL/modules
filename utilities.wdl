@@ -146,7 +146,7 @@ task convertBedToIntervals {
 
 
 	String? outputName = if defined(name) then name else sub(basename(inBed),".bed", "")
-	String OutputFile = "~{outputPath}/~{outputName}{ext}"
+	String OutputFile = "~{outputPath}/~{outputName}~{ext}"
 
 	command <<<
 
@@ -912,6 +912,7 @@ task nanoVar2Bed {
 	}
 }
 
+# WARN: 'Object' type NOT supported by miniWDL -> Remove bellow task to test other tasks in utilities.wdl
 task bed2Array {
 	meta {
 		author: "Charles VAN GOETHEM"
