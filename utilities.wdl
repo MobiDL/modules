@@ -124,6 +124,13 @@ task findFiles {
 	}
 }
 
+###########
+# USELESS #
+###########
+# In MobiDL v1, only used as input to GATK 'splitInterval'
+# But 'splitInterval' support direct BED format
+# (source: https://gatk.broadinstitute.org/hc/en-us/articles/360036899592-SplitIntervals)
+#
 task convertBedToIntervals {
 	meta {
 		author: "Charles VAN GOETHEM"
