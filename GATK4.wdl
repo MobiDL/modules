@@ -1550,7 +1550,7 @@ task collectHsMetrics {
 		String? name
 		String subString = "\\.(bam)(.gz)?$"
 		String subStringReplace = ""
-		String suffix = "_hs_metrics"
+		String suffix = "_hs_metrics.txt"
 
 		File refFasta
 		File refFai
@@ -1562,7 +1562,7 @@ task collectHsMetrics {
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
-	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}.txt"
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
 
 	command <<<
 
