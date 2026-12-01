@@ -146,7 +146,7 @@ task convertBedToIntervals {
 
 
 	String? outputName = if defined(name) then name else sub(basename(inBed),".bed", "")
-	String OutputFile = "~{outputPath}/~{outputName}{ext}"
+	String OutputFile = "~{outputPath}/~{outputName}~{ext}"
 
 	command <<<
 
