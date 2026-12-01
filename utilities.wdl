@@ -296,7 +296,7 @@ task concatenateFiles {
 
 		String? outputPath
 		String? name
-		String subString = "^[0-9]+\-"
+		String subString = "^[0-9]+\\-"
 		String subStringReplace = ""
 		String ext = ".gz"
 
@@ -358,7 +358,7 @@ task concatenateFiles {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Substring to remove to create name file [default: "^[0-9]+\-"]',
+			description: 'Substring to remove to create name file [default: "^[0-9]+\\-"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -1056,7 +1056,7 @@ task getColumn {
 			description: 'Output field separator [default: tabulation (\\t)]',
 			category: 'Tool option'
 		}
-		ofs: {
+		fs: {
 			description: 'Field separator [default: tabulation (\\t)]',
 			category: 'Tool option'
 		}
