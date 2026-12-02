@@ -221,14 +221,14 @@ task bedcov {
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{OutputBedcov}) ]]; then
-			mkdir -p $(dirname ~{OutputBedcov})
+		if [[ ! -d $(dirname "~{OutputBedcov}") ]]; then
+			mkdir -p $(dirname "~{OutputBedcov}")
 		fi
 
-		~{path_exe} bedcov -Q ~{minCovBamQual} \
-			~{intervalBedFile} \
-			~{bam} \
-			> ~{OutputBedcov}
+		"~{path_exe}" bedcov -Q "~{minCovBamQual}" \
+			"~{intervalBedFile}" \
+			"~{bam}" \
+			> "~{OutputBedcov}"
 
 	>>>
 
