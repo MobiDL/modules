@@ -1397,3 +1397,65 @@ task suffixArray {
 		}
 	}
 }
+
+task covReport {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "java"
+		String covReportDir
+		String covReportJar
+
+		String genomeVersion
+		File geneFile
+		File refDict
+		File bam
+		File bamIndex
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(sam|bam|cram)$"
+		String subStringReplace = ""
+		String suffix = "_covreport.pdf"
+
+		Int threads
+		Int memory
+		String apptainer_img = "XXX"
+	}
+
+	File refSeqFile = "~{covReportDir}/RefSeqExons/RefSeqExon_~{genomeVersion}.only_NM.20.txt"
+	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		xvfb-run "~{path_exe}" -jar "~{covReportDir}~{covReportJar}" \
+			-i "~{bam}" \
+			-r "~{refSeqFile}" \
+			-g "~{geneFile}" \
+			-p "~{baseName}" \
+			-d "~{outputPath}/~{subdir}/" \
+			-f "~{baseName}~{suffix}" \
+			-comments "Exons are assessed including 20bp surrounding the coding sequence based on file ~{geneFile}"
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File? outputFile = "~{OutputFile}"  # covreport output file is optional
+	}
+}
