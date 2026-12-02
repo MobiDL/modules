@@ -18,7 +18,7 @@
     - task_level
     - gatk4
     - bedToIntervalList
-  command: bash -c "tsk=bedToPicardIntervalList && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/gatk4/bedToPicardIntervalList_inputs.json --task $tsk GATK4.wdl"
+  command: bash -c "mod=GATK4 tsk=bedToPicardIntervalList && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${task}_inputs.json --task $tsk ${mod}.wdl"
   files:
     - path: out-miniwdl/out/picardIntervals/picard.interval_list
       md5sum: 67e6125272eaf01885ccb7400c0d1ec3
@@ -28,7 +28,7 @@
     - task_level
     - gatk4
     - collectHsMetrics
-  command: bash -c "tsk=collectHsMetrics && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/gatk4/${tsk}_inputs.json --task $tsk GATK4.wdl"
+  command: bash -c "mod=GATK4 tsk=collectHsMetrics && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
   files:
     - path: out-miniwdl/out/outputFile/sample_hs_metrics.txt
       # md5sum: Cannot checksum cuz date inside file
@@ -38,7 +38,7 @@
     - task_level
     - gatk4
     - collectMultipleMetrics
-  command: bash -c "tsk=collectMultipleMetrics && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/gatk4/${tsk}_inputs.json --task $tsk GATK4.wdl"
+  command: bash -c "mod=GATK4 tsk=collectMultipleMetrics && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
   files:
     - path: out-miniwdl/out/outputFile/sample_hs_metrics.txt
     - path: out-miniwdl/out/alignmentSummaryMetricsTxt/sample.alignment_summary_metrics
