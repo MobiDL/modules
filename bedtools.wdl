@@ -89,14 +89,13 @@ task computePoorCoverage {
 
 		File genomecovFile
 		File intervalBedFile
-		Int bedtoolsLowCoverage = 30
 		Int bedToolsSmallInterval = 20
 		String genomeVersion = "hg38"
 
 		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\\.(sam|bam|cram)$"
+		String subString = "_genomecov\\.tsv$"
 		String subStringReplace = ""
 		String suffix = "_poor_coverage.tsv"
 
@@ -116,8 +115,8 @@ task computePoorCoverage {
 
 		"~{sortExe}" -k1,1 -k2,2n -k3,3n "~{genomecovFile}" \
 			| "~{path_exe}" merge -c 4 -o distinct -i - \
-			| "~{awkExe}" -v small_intervall="~{bedToolsSmallInterval}" \
-			'BEGIN {OFS="\t";print "#chr","start","end","region","size bp","type","UCSC link"} {a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"};url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db='~{genomeVersion}'&position="$1":"$2-10"-"$3+10"&highlight='~{genomeVersion}'."$1":"$2"-"$3;print $0, a, b, url}' \
+			| "~{awkExe}" -v small_intervall="~{bedToolsSmallInterval}" -v GenomeVersion=~{genomeVersion} \
+			'BEGIN {OFS="\t";print "#chr","start","end","region","size bp","type","UCSC link"} {a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"}; url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db='GenomeVersion'&position="$1":"$2-10"-"$3+10"&highlight='GenomeVersion'."$1":"$2"-"$3; print $0, a, b, url}' \
 			> "~{OutputFile}"
 	>>>
 
