@@ -219,12 +219,12 @@ task computeCoverage {
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
-			mkdir -p $(dirname ~{OutputFile})
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
 		fi
 
-		~{sortExe} -k1,1 -k2,2n -k3,3n ~{bedCovFile} \
-			| ~{awkExe} 'BEGIN {OFS="\t"}{a=($3-$2+1);b=($7/a);print $1,$2,$3,$4,b,"+","+"}' \
+		"~{sortExe}" -k1,1 -k2,2n -k3,3n "~{bedCovFile}" \
+			| "~{awkExe}" 'BEGIN {OFS="\t"}{a=($3-$2+1);b=($7/a);print $1,$2,$3,$4,b,"+","+"}' \
 			> "~{OutputFile}"
 
 	>>>
@@ -271,12 +271,12 @@ task computeCoverageClamms {
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
-			mkdir -p $(dirname ~{OutputFile})
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
 		fi
 
-		~{sortExe} -k1,1 -k2,2n -k3,3n ~{bedCovFile} \
-			| ~{awkExe} '{ printf "%s\t%d\t%d\t%.6g\n", $1, $2, $3, $NF/($3-$2); }' \
+		"~{sortExe}" -k1,1 -k2,2n -k3,3n "~{bedCovFile}" \
+			| "~{awkExe}" '{ printf "%s\t%d\t%d\t%.6g\n", $1, $2, $3, $NF/($3-$2); }' \
 			> "~{OutputFile}"
 
 	>>>
