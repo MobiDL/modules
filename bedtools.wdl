@@ -17,6 +17,63 @@ version 1.0
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
+task computeGenomecov {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "bedtools"
+		String awkExe = "awk"
+
+		File intervalBedFile
+		Int bedtoolsLowCoverage = 30
+		File bam
+		File bamIndex
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(sam|bam|cram)$"
+		String subStringReplace = ""
+		String suffix = "_genomecov.tsv"
+
+		Int threads
+		Int memory
+		String apptainer_img = "bedtools:2.31.1"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		cut -f 1-4 "~{intervalBedFile}" > fourColumns.bed
+
+		"~{path_exe}" genomecov -ibam "~{bam}" -bga \
+			| "~{awkExe}" -v low_coverage="~{bedtoolsLowCoverage}" '$4<low_coverage' \
+			| "~{path_exe}" intersect -wb -a fourColumns.bed -b - \
+			> "~{OutputFile}"
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+}
+
 task computePoorCoverage {
 	meta {
 		author: "Olivier ARDOUIN"

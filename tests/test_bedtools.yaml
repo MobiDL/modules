@@ -1,0 +1,12 @@
+# /!\ Before running tests: isolate task in 'temp.wdl'
+# /!\ For 'special' tests to work, have to use 'pytest --kwd --basetemp=/tmp'
+
+- name: bedtools computeGenomecov
+  tags:
+    - task_level
+    - bedtools
+    - computeGenomecov
+  command: bash -c "mod=bedtools tsk=computeGenomecov && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
+  files:
+    - path: out-miniwdl/out/outputFile/sample_genomecov.tsv
+      md5sum: ee2b6d0aeddd87fe6c6f69c6a1d00dd6
