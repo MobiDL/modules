@@ -320,3 +320,98 @@ task sort {
 		}
 	}
 }
+
+task flagstat {
+	meta {
+		author: "Charles VAN GOETHEM"
+		email: "c-vangoethem(at)chu-montpellier.fr"
+		version: "0.1.0"
+		date: "2026-09-30"
+	}
+
+	input {
+		String path_exe = "sambamba"
+
+		File bam
+		File bamIndex
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(bam|sam|cram)$"
+		String subStringReplace = ""
+		String suffix = ".flagstat"
+
+		Int threads = 1
+		Int memory
+		String apptainer_img = "sambamba:1.0.1"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		"~{path_exe}" flagstat \
+			--nthreads "~{threads}" \
+			"~{bam}" > "~{OutputFile}"
+
+	>>>
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	parameter_meta {
+		path_exe: {
+			description: 'Path used as executable [default: "sambamba"]',
+			category: 'System'
+		}
+		outputPath: {
+			description: 'Output path where bam file was generated. [default: pwd()]',
+			category: 'Output path/name option'
+		}
+		subdir: {
+			description: 'Subdirectory where to write output. [default: ""]',
+			category: 'Output path/name option'
+		}
+		name: {
+			description: 'Sample name to use for output file name [default: sub(basename(bam),"\\.(sam|bam|cram)","")]',
+			category: 'Output path/name option'
+		}
+		bam: {
+			description: 'Bam file to mark or remove duplicates.',
+			category: 'Required'
+		}
+		bamIndex: {
+			description: 'Bam file index to mark or remove duplicates.',
+			category: 'Required'
+		}
+		suffix: {
+			description: 'Suffix to add on the output file (e.g. sample.suffix) [default: ".flagstat"]',
+			category: 'Output path/name option'
+		}
+		threads: {
+			description: 'Sets the number of threads [default: 1]',
+			category: 'System'
+		}
+		memory: {
+			description: 'Sets the total memory to use ; with suffix M/G',
+			category: 'System'
+		}
+		apptainer_img: {
+			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.1]',
+			category: 'System'
+		}
+	}
+}
