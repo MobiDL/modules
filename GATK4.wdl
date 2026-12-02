@@ -1548,7 +1548,7 @@ task collectHsMetrics {
 		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\\.(bam)(.gz)?$"
+		String subString = "\\.(bam|sam|cram)$"
 		String subStringReplace = ""
 		String suffix = "_hs_metrics.txt"
 
@@ -1615,7 +1615,7 @@ task collectInsertSizeMetrics {
 				String outputPath = "."
 				String subdir = ""
 				String? name
-				String subString = "\\.(bam)(.gz)?$"
+				String subString = "\\.(bam|sam|cram)$"
 				String subStringReplace = ""
 				String suffix = "_insertsize_metrics.txt"
 
@@ -1673,7 +1673,7 @@ task collectMultipleMetrics {
 				String outputPath = "."
 				String subdir = ""
 				String? name
-				String subString = "\\.(bam)(.gz)?$"
+				String subString = "\\.(bam|sam|cram)$"
 				String subStringReplace = ""
 				String suffix = "_multiple_metrics"
 
