@@ -83,46 +83,46 @@ task computePoorCoverage {
 	}
 
 	input {
-		File bamFile
-		File IntervalBedFile
-		Int bedtoolsLowCoverage = 30
-		Int bedToolsSmallInterval = 20
-		String genomeVersion = "hg19"
-
-		String? outputPath
-		String? name
-		String ext = ".LowCoverage.tsv"
-
-		String bedToolsExe = "bedtools"
+		String path_exe = "bedtools"
 		String awkExe = "awk"
 		String sortExe = "sort"
+
+		File genomecovFile
+		File intervalBedFile
+		Int bedtoolsLowCoverage = 30
+		Int bedToolsSmallInterval = 20
+		String genomeVersion = "hg38"
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(sam|bam|cram)$"
+		String subStringReplace = ""
+		String suffix = "_poor_coverage.tsv"
 
 		Int threads = 1
 		Int memory
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
-	String? baseName = if defined(name) then name else sub(basename(bamFile),"(.*)\\.(sam|bam|cram)$","$1")
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{ext}" else "~{baseName}~{ext}"
+	String? baseName = if defined(name) then name else sub(basename(genomecovFile),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{baseName}~{suffix}"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
 		fi
 
-		~{bedToolsExe} genomecov -ibam ~{bamFile} -bga \
-		| ~{awkExe} -v low_coverage="~{bedtoolsLowCoverage}" '$4<low_coverage' \
-		| ~{bedToolsExe} intersect -a ~{IntervalBedFile} -b - \
-		| ~{sortExe} -k1,1 -k2,2n -k3,3n \
-		| ~{bedToolsExe} merge -c 4 -o distinct -i - \
-		| ~{awkExe} -v small_intervall="~{bedToolsSmallInterval}" \
-		'BEGIN {OFS="\t";print "#chr","start","end","region","size bp","type","UCSC link"} {a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"};url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db='~{genomeVersion}'&position="$1":"$2-10"-"$3+10"&highlight='~{genomeVersion}'."$1":"$2"-"$3;print $0, a, b, url}' > "~{outputFile}"
-
+		"~{sortExe}" -k1,1 -k2,2n -k3,3n "~{genomecovFile}" \
+			| "~{path_exe}" merge -c 4 -o distinct -i - \
+			| "~{awkExe}" -v small_intervall="~{bedToolsSmallInterval}" \
+			'BEGIN {OFS="\t";print "#chr","start","end","region","size bp","type","UCSC link"} {a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"};url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db='~{genomeVersion}'&position="$1":"$2-10"-"$3+10"&highlight='~{genomeVersion}'."$1":"$2"-"$3;print $0, a, b, url}' \
+			> "~{OutputFile}"
 	>>>
 
 	output {
-		File poorCoverageFile = "~{outputFile}"
+		File outputFile = "~{OutputFile}"
 	}
 
 	runtime {
