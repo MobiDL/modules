@@ -3,7 +3,8 @@
   "bamIndex": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bam/sample.bam.bai",
   "refFasta": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.fa",
   "refFai": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.fa.fai",
-  "apptainer_img": "quay.io/biocontainers/gatk4:4.6.2.0--py310hdfd78af_1",
+  "path_exe": "picard",
+  "apptainer_img": "quay.io/biocontainers/picard:3.5.0--hdfd78af_1",
   "threads": 1,
   "memory": 2500
 }
