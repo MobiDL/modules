@@ -104,7 +104,7 @@ task computePoorCoverage {
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(genomecovFile),subString,subStringReplace)
-	String OutputFile = "~{outputPath}/~{baseName}~{suffix}"
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
 
 	command <<<
 
@@ -162,7 +162,7 @@ task computePoorCoverageExtended {
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(genomecovFile),subString,subStringReplace)
-	String OutputFile = "~{outputPath}/~{baseName}~{suffix}"
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
 
 	command <<<
 
