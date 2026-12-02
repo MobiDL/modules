@@ -142,49 +142,44 @@ task computePoorCoverageExtended {
 
 	input {
 		String path_exe = "bedtools"
+		String awkExe = "awk"
+		String sortExe = "sort"
 
-		File bamFile
-		File intervalBedFile
 		String poorCoverageFileFolder
-		File CoverageFile
-
-		Int bedtoolsLowCoverage = 10
+		File genomecovFile
+		File coverageFile
 		Int bedToolsSmallInterval = 5
+		String genomeVersion = "hg38"
 
-		String genomeVersion = "hg19"
-
-		String? outputPath
+		String outputPath = "."
+		String subdir = ""
 		String? name
-		String ext = ".PoorCoverage_extended.tsv"
-
-		String ofs = "\\t"
-		String fs = "\\t"
+		String subString = "_genomecov\\.tsv$"
+		String subStringReplace = ""
+		String suffix = "_poorCoverage_extended.tsv"
 
 		Int threads = 1
 		Int memory
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
-	String? baseName = if defined(name) then name else sub(basename(bamFile),"(.*)\\.(sam|bam|cram)$","$1")
-	String outputFile = if defined(outputPath) then "~{outputPath}/~{baseName}~{ext}" else "~{baseName}~{ext}"
+	String? baseName = if defined(name) then name else sub(basename(genomecovFile),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{baseName}~{suffix}"
 
 	command <<<
 
-		~{path_exe} genomecov -ibam ~{bamFile} -bga \
-		| awk -v low_coverage="~{bedtoolsLowCoverage}" '$4<low_coverage' \
-		| ~{path_exe} intersect -wb -a ~{intervalBedFile} -b - \
-		| sort -k1,1 -k2,2n -k3,3n \
-		| ~{path_exe} merge -d 1 -c 4,10,10 -o distinct,min,max -i - \
-		| ~{path_exe} intersect -loj -c -a -  -b ~{poorCoverageFileFolder}/*.tsv  \
-		| ~{path_exe} intersect -wb -loj -a -  -b ~{CoverageFile}  \
-		| awk -v small_intervall="~{bedToolsSmallInterval}" -v genomeVersion="~{genomeVersion}" \
-		'BEGIN {OFS="~{ofs}";print "#chr","start","end","gene","region","region_size","type","MIN_COV","MAX_COV","Occurrence","ROI_MEAN_COV","UCSC link"} {split($4,gene,":");a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"};url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db='genomeVersion'&position="$1":"$2-10"-"$3+10"&highlight='genomeVersion'."$1":"$2"-"$3; print $1,$2,$3,gene[1],$4,a, b,$5,$6,$7,$12, url}' \
-		> ~{outputFile}
+		"~{sortExe}" -k1,1 -k2,2n -k3,3n "~{genomecovFile}" \
+			| "~{path_exe}" merge -d 1 -c 4,8,8 -o distinct,min,max -i - \
+			| "~{path_exe}" intersect -loj -c -a - -b "~{poorCoverageFileFolder}"/*.tsv  \
+			| "~{path_exe}" intersect -wb -loj -a - -b "~{coverageFile}"  \
+			| awk -v small_intervall="~{bedToolsSmallInterval}" -v GenomeVersion="~{genomeVersion}" \
+			'BEGIN {OFS="\t";print "#chr","start","end","gene","region","region_size","type","MIN_COV","MAX_COV","Occurrence","ROI_MEAN_COV","UCSC link"} {split($4,gene,":");a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"};url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db='GenomeVersion'&position="$1":"$2-10"-"$3+10"&highlight='GenomeVersion'."$1":"$2"-"$3; print $1,$2,$3,gene[1],$4,a, b,$5,$6,$7,$12, url}' \
+			> "~{OutputFile}"
 
 	>>>
 
 	output {
-		File poorCoverageFile = outputFile
+		File outputFile = "~{OutputFile}"
 	}
 
 	runtime {
@@ -198,28 +193,20 @@ task computePoorCoverageExtended {
 			description: 'Path to the BedTools exe',
 			category: 'Required'
 		}
-		bamFile: {
-			description: 'Bam file to process',
-			category: 'Required'
-		}
-		intervalBedFile: {
-			description: 'Bed file, need to be merged',
+		genomecovFile: {
+			description: 'Result of task computeGenomecov on bam file',
 			category: 'Required'
 		}
 		poorCoverageFileFolder: {
 			description: 'TSV file directory, output from computePoorCoverage, done with the same BAM and the same intervalBedFile',
 			category: 'Required'
 		}
-		CoverageFile: {
+		coverageFile: {
 			description: 'TSV file, output from computeCoverage, done with the same BAM and the same intervalBedFile',
 			category: 'Required'
 		}
-		bedtoolsLowCoverage: {
-			description: 'Limit value for define cow coverage target [default = 10]',
-			category: 'Optional value'
-		}
 		bedToolsSmallInterval: {
-			description: 'Limit value for define max size for tagging poor coverage area [default = 5]',
+			description: 'Limit value for define max size for tagging poor coverage area [default = 20]',
 			category: 'Optional value'
 		}
 		genomeVersion: {
@@ -234,12 +221,12 @@ task computePoorCoverageExtended {
 			description: 'Sample Name, if not supply infered form bam file name',
 			category: 'Optional value'
 		}
-		ext: {
-			description: 'extension for outputFile [default = .PoorCoverage_extended.tsv]',
+		suffix: {
+			description: 'extension for outputFile [default = _poorCoverage_extended.tsv]',
 			category: 'Optional value'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bedtools:XXX]',
+			description: 'Sets the apptainer image you want to use [default: bedtools:2.31.1]',
 			category: 'System'
 		}
 	}
