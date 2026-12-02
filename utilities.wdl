@@ -183,7 +183,7 @@ task convertBedToIntervals {
 	}
 
 	parameter_meta {
-		inBed: {
+		bed: {
 			description: 'Input bed to convert.',
 			category: 'Required'
 		}
@@ -192,7 +192,7 @@ task convertBedToIntervals {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Basename of the output file. [default: sub(basename(inbed), ".bed")]',
+			description: 'Basename of the output file. [default: sub(basename(bed), ".bed")]',
 			category: 'Output path/name option'
 		}
 		ext: {
