@@ -88,7 +88,6 @@ task computePoorCoverage {
 		String sortExe = "sort"
 
 		File genomecovFile
-		File intervalBedFile
 		Int bedToolsSmallInterval = 20
 		String genomeVersion = "hg38"
 
@@ -115,8 +114,8 @@ task computePoorCoverage {
 
 		"~{sortExe}" -k1,1 -k2,2n -k3,3n "~{genomecovFile}" \
 			| "~{path_exe}" merge -c 4 -o distinct -i - \
-			| "~{awkExe}" -v small_intervall="~{bedToolsSmallInterval}" -v GenomeVersion=~{genomeVersion} \
-			'BEGIN {OFS="\t";print "#chr","start","end","region","size bp","type","UCSC link"} {a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"}; url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db='GenomeVersion'&position="$1":"$2-10"-"$3+10"&highlight='GenomeVersion'."$1":"$2"-"$3; print $0, a, b, url}' \
+			| "~{awkExe}" -v small_intervall="~{bedToolsSmallInterval}" -v GenomeVersion="~{genomeVersion}" \
+			'BEGIN {OFS="\t";print "#chr","start","end","region","size bp","type","UCSC link"} {a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"}; url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db="GenomeVersion"&position="$1":"$2-10"-"$3+10"&highlight="GenomeVersion"."$1":"$2"-"$3; print $0, a, b, url}' \
 			> "~{OutputFile}"
 	>>>
 
@@ -172,7 +171,7 @@ task computePoorCoverageExtended {
 			| "~{path_exe}" intersect -loj -c -a - -b "~{poorCoverageFileFolder}"/*.tsv  \
 			| "~{path_exe}" intersect -wb -loj -a - -b "~{coverageFile}"  \
 			| awk -v small_intervall="~{bedToolsSmallInterval}" -v GenomeVersion="~{genomeVersion}" \
-			'BEGIN {OFS="\t";print "#chr","start","end","gene","region","region_size","type","MIN_COV","MAX_COV","Occurrence","ROI_MEAN_COV","UCSC link"} {split($4,gene,":");a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"};url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db='GenomeVersion'&position="$1":"$2-10"-"$3+10"&highlight='GenomeVersion'."$1":"$2"-"$3; print $1,$2,$3,gene[1],$4,a, b,$5,$6,$7,$12, url}' \
+			'BEGIN {OFS="\t";print "#chr","start","end","gene","region","region_size","type","MIN_COV","MAX_COV","Occurrence","ROI_MEAN_COV","UCSC link"} {split($4,gene,":");a=($3-$2+1);if(a<small_intervall) {b="SMALL_INTERVAL"} else {b="OTHER"};url="http://genome-euro.ucsc.edu/cgi-bin/hgTracks?db="GenomeVersion"&position="$1":"$2-10"-"$3+10"&highlight="GenomeVersion"."$1":"$2"-"$3; print $1,$2,$3,gene[1],$4,a, b,$5,$6,$7,$12, url}' \
 			> "~{OutputFile}"
 
 	>>>
