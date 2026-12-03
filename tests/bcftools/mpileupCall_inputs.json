@@ -1,0 +1,10 @@
+{
+  "bam": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bam/sample.bam",
+  "bamIndex": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bam/sample.bam.bai",
+  "refFasta": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.fa",
+  "refFai": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.fa.fai",
+  "regionsFile": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bed/test.bed",
+  "apptainer_img": "quay.io/biocontainers/bcftools:1.23.1--hb2cee57_0",
+  "threads": 1,
+  "memory": 2500
+}

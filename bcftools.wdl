@@ -546,3 +546,83 @@ task sort {
 		}
 	}
 }
+
+task mpileupCall {
+	meta {
+		author: "Charles VAN GOETHEM"
+		email: "c-vangoethem(at)chu-montpellier.fr"
+		version: "0.1.0"
+		date: "2026-09-15"
+	}
+
+	input {
+		String path_exe = "bcftools"
+		String argsPileup = "-Ou"
+		String argsCall = "-mv"
+
+		File refFasta
+		File refFai
+		File bam
+		File bamIndex
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(sam|bam|cram)$"
+		String subStringReplace = ""
+		String suffix = ".call"
+
+		## Common options
+		String? regions
+		File? regionsFile
+		String? targets
+		File? targetsFile
+		String outputType = "v"
+
+		Int threads
+		Int memory
+		String apptainer_img = "bcftools:1.23.1"
+	}
+
+	Map[String,String] extType = {"v" : ".vcf", "u" : ".bcf", "z" : ".vcf.gz", "b" : ".bcf.gz"}
+	Map[String,String] idxType = {"v" : "", "u" : "csi", "z" : "tbi", "b" : "csi"}
+	Map[String,Boolean] idx = {"v" : false, "u" : true, "z" : true, "b" : true}
+
+	String ext = extType[outputType]
+	String idxFmt = idxType[outputType]
+	Boolean index = idx[outputType]
+
+	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
+
+	command <<<
+
+		if [[ ! -f "~{OutputFile}" ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		~{path_exe} mpileup \
+			~{argsPileup} -f "~{refFasta}" \
+			~{"-r " + regions} \
+			~{"-R " + regionsFile} \
+			~{"-t " + targets} \
+			~{"-T " + targetsFile} \
+			"~{bam}" \
+			| bcftools call ~{argsCall} \
+				--output-type ~{outputType} \
+				~{true="--write-index" false="" index}~{idxFmt} \
+				--output "~{OutputFile}"
+
+	>>>
+
+	output {
+		File outputVcf = OutputFile
+		File? outputIdx = OutputFile + "." + idxFmt
+	}
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+}
