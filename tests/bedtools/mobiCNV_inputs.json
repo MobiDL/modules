@@ -1,5 +1,5 @@
 {
-  "bam": ["sample1_coverage.tsv", "sample2_coverage.tsv", "sample3_coverage.tsv", "sample4_coverage.tsv"],
+  "bam": ["TESTDATA_DIR/sample1_coverage.tsv", "TESTDATA_DIR/sample2_coverage.tsv", "TESTDATA_DIR/sample3_coverage.tsv", "TESTDATA_DIR/sample4_coverage.tsv"],
   "apptainer_img": "APPTAINER_IMAGES/MobiCNV_1.3.sif",
   "threads": 1,
   "memory": 2500
