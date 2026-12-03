@@ -236,6 +236,7 @@ task computePoorCoverageExtended {
 	}
 }
 
+# File produced by this task can be used by MobiCNV
 task computeCoverage {
 	meta {
 		author: "Olivier ARDOUIN"
@@ -272,7 +273,7 @@ task computeCoverage {
 		fi
 
 		"~{sortExe}" -k1,1 -k2,2n -k3,3n "~{bedCovFile}" \
-			| "~{awkExe}" 'BEGIN {OFS="\t"}{a=($3-$2+1);b=($7/a);print $1,$2,$3,$4,b,"+","+"}' \
+			| "~{awkExe}" 'BEGIN {OFS="\t"}{a=($3-$2+1);b=($NF/a);print $1,$2,$3,$4,b,"+","+"}' \
 			> "~{OutputFile}"
 
 	>>>
