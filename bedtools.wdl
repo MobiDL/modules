@@ -112,6 +112,7 @@ task computePoorCoverage {
 			mkdir -p $(dirname "~{OutputFile}")
 		fi
 
+		# WARN: Bellow awk can be badly interpreted with BusyBox awk (one included in Biocontainers)
 		"~{sortExe}" -k1,1 -k2,2n -k3,3n "~{genomecovFile}" \
 			| "~{path_exe}" merge -c 4 -o distinct -i - \
 			| "~{awkExe}" -v small_intervall="~{bedToolsSmallInterval}" -v GenomeVersion="~{genomeVersion}" \
@@ -166,6 +167,11 @@ task computePoorCoverageExtended {
 
 	command <<<
 
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		# WARN: Bellow awk can be badly interpreted with BusyBox awk (one included in Biocontainers)
 		"~{sortExe}" -k1,1 -k2,2n -k3,3n "~{genomecovFile}" \
 			| "~{path_exe}" merge -d 1 -c 4,8,8 -o distinct,min,max -i - \
 			| "~{path_exe}" intersect -loj -c -a - -b "~{poorCoverageFileFolder}"/*.tsv  \
