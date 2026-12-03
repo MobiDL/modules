@@ -339,3 +339,56 @@ task computeCoverageClamms {
 		container: "~{apptainer_img}"
 	}
 }
+
+task mobiCNV {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "MobiCNV.py"
+
+		String typeIn = "tsv"
+		Array[File] computedCoverages  # Files resulting of computeCov task
+
+		String outputPath = "."
+		String subdir = ""
+		String name   # 'runName' here, rather than usual sampleName
+		String suffix = ".xlsx"
+
+		Int threads
+		Int memory
+		String apptainer_img = "MobiCNV_1.3.sif"
+	}
+
+	String OutputFile = "~{outputPath}/~{subdir}/~{name}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		# MobiCNV runs on a input dir containing all 'computeCov' files
+		rm -rf MobiCNV_in && mkdir -v MobiCNV_in
+		cp -v -t MobiCNV_in -- ~{sep=" " computedCoverages}
+
+		"~{path_exe}" \
+			~{"--type " + typeIn} \
+			--output "~{OutputFile}" \
+			--input MobiCNV_in
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+}
