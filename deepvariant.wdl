@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "deepvariant"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "deepvariant:1.9.0"
 	}
 
@@ -100,7 +100,7 @@ task deepvariant {
 		String model = "WES"
 
 		Int threads = 12
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "deepvariant:1.9.0"
 	}
 

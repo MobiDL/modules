@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "sambamba"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "sambamba:1.0.1"
 	}
 
@@ -94,7 +94,7 @@ task markdup {
 		Int? bufferSize
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "sambamba:1.0.1"
 	}
 
@@ -223,7 +223,7 @@ task sort {
 		String? tempDir
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "sambamba:1.0.1"
 	}
 
@@ -343,7 +343,7 @@ task flagstat {
 		String suffix = ".flagstat"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "sambamba:1.0.1"
 	}
 

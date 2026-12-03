@@ -41,7 +41,7 @@ task findFiles {
 		Boolean executable = false
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -148,7 +148,7 @@ task convertBedToIntervals {
 		String ext =".intervals"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String? apptainer_img = "ubuntu:22.04"
 	}
 
@@ -231,7 +231,7 @@ task makeLink {
 		Boolean softLink = false
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -313,7 +313,7 @@ task concatenateFiles {
 		String ext = ".gz"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -422,7 +422,7 @@ task wget {
 		Array[String]? repReject
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -584,7 +584,7 @@ task gzip {
 		Boolean recursive = false
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -681,7 +681,7 @@ task sortgtf {
 		String subStringReplace = ".sorted.$1"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -756,7 +756,7 @@ task fai2bed {
 		String subStringReplace = ".bed"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -830,7 +830,7 @@ task nanoVar2Bed {
 		String subStringReplace = "_igv_sorted.bed"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -924,51 +924,7 @@ task nanoVar2Bed {
 	}
 }
 
-# WARN: 'Object' type NOT supported by miniWDL -> Remove bellow task to test other tasks in utilities.wdl
-task bed2Array {
-	meta {
-		author: "Charles VAN GOETHEM"
-		email: "c-vangoethem(at)chu-montpellier.fr"
-		version: "0.0.1"
-		date: "2021-04-06"
-	}
 
-	input {
-		File bed
-
-		Int threads = 1
-		Int memory
-	}
-
-
-	command <<<
-		awk 'BEGIN{OFS="\t"; print "chrom","start","end"}{print $1,$2,$3}' ~{bed}
-	>>>
-
-	output {
-		Array[Object] bedObj = read_objects(stdout())
-	}
-
-	runtime {
-		cpu: threads
-		requested_memory_mb_per_core: memory
-	}
-
-	parameter_meta {
-		bed: {
-			description: 'Path to the input of NanoVar',
-			category: 'Required'
-		}
-		threads: {
-			description: 'Sets the number of threads [default: 1]',
-			category: 'System'
-		}
-		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
-			category: 'System'
-		}
-	}
-}
 
 task bedPrimer2woutPrimer {
 	meta {
@@ -982,7 +938,7 @@ task bedPrimer2woutPrimer {
 		File bed
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -1038,7 +994,7 @@ task getColumn {
 
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -1123,7 +1079,7 @@ task filterBEDOnName {
 		Int? nbCol
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -1193,7 +1149,7 @@ task printStringtoFile {
 		Boolean Append = false
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -1233,7 +1189,7 @@ task printSoftVersion {
 		Boolean Append = false
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 
@@ -1271,7 +1227,7 @@ task mkDir {
 		String outputPath = "."
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 	command <<<
@@ -1313,7 +1269,7 @@ task rm_files {
 		Array[String] files
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 	}
 
 	command <<<
@@ -1361,7 +1317,7 @@ task suffixArray {
         String suffix
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "ubuntu:22.04"
 	}
 
@@ -1424,7 +1380,7 @@ task covReport {
 		String suffix = "_covreport.pdf"
 
 		Int threads
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "XXX"
 	}
 

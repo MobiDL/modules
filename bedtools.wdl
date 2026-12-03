@@ -41,7 +41,7 @@ task computeGenomecov {
 		String suffix = "_genomecov.tsv"
 
 		Int threads
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
@@ -99,7 +99,7 @@ task computePoorCoverage {
 		String suffix = "_poor_coverage.tsv"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
@@ -158,7 +158,7 @@ task computePoorCoverageExtended {
 		String suffix = "_poorCoverage_extended.tsv"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
@@ -259,7 +259,7 @@ task computeCoverage {
 		String suffix = "_coverage.tsv"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
@@ -311,7 +311,7 @@ task computeCoverageClamms {
 		String sortExe = "sort"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bedtools:2.31.1"
 	}
 
@@ -360,7 +360,7 @@ task mobiCNV {
 		String suffix = ".xlsx"
 
 		Int threads
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "MobiCNV_1.3.sif"
 	}
 

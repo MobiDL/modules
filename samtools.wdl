@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "samtools"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "samtools:1.23.1"
 	}
 
@@ -91,7 +91,7 @@ task sort {
 		File? refFasta
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "samtools:1.23.1"
 	}
 
@@ -212,7 +212,7 @@ task bedcov {
 		String suffix = "_bedcov.bed"
 
 		Int threads
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "samtools:1.23.1"
 	}
 
@@ -263,7 +263,7 @@ task bamReadByChromosomes {
 		String uniqExe = "uniq"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "samtools:1.23.1"
 	}
 

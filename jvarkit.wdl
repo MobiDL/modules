@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "jvarkit"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "jvarkit:2026.04.30"
 	}
 
@@ -96,7 +96,7 @@ task vcfpolyx {
 
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "jvarkit:2026.04.30"
 	}
 

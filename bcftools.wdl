@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "bcftools"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bcftools:1.23.1"
 	}
 
@@ -108,7 +108,7 @@ task norm {
 		Int siteWin = 1000
 
 		Int threads = 12
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bcftools:1.23.1"
 	}
 
@@ -305,7 +305,7 @@ task view {
 		String? include
 
 		Int threads = 12
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bcftools:1.23.1"
 	}
 
@@ -458,7 +458,7 @@ task sort {
 		String outputType = "z"
 
 		Int threads = 12
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bcftools:1.23.1"
 	}
 
@@ -580,7 +580,7 @@ task mpileupCall {
 		String outputType = "v"
 
 		Int threads
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "bcftools:1.23.1"
 	}
 

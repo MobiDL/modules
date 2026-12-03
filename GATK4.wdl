@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "gatk"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -96,7 +96,7 @@ task splitIntervals {
 		Boolean intersectionRule = false
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -248,7 +248,7 @@ task baseRecalibrator {
 		Boolean intersectionRule = false
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -417,7 +417,7 @@ task gatherBQSRReports {
 		String ext = ".bqsr.report"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -535,7 +535,7 @@ task applyBQSR {
 		Boolean bamMD5 = true
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -722,7 +722,7 @@ task leftAlignIndels {
 		Boolean bamMD5 = true
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -888,7 +888,7 @@ task haplotypeCaller {
 		String smithAndWaterman = "FASTEST_AVAILABLE"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1069,7 +1069,7 @@ task gatherVcfs {
 		Boolean reorder = true
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1174,7 +1174,7 @@ task splitVcfs {
 		Int max_records  = 500000
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1288,7 +1288,7 @@ task variantFiltration  {
 		Map[String, String] filters
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1402,7 +1402,7 @@ task mergeVcfs  {
 		String suffix = ".merge"
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1500,7 +1500,7 @@ task bedToPicardIntervalList {
 		String? suffix = if bait then ".Bait" else ""
 
 		Int threads
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 	#String? baseName = if defined(name) then name else sub(basename(inBed),"(.*)\\.bed","$1")  # Output files names hard-written bellow
@@ -1557,7 +1557,7 @@ task collectHsMetrics {
 		Int coverageCap = 1000
 
 		Int threads = 1
-		Int memory
+		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1620,7 +1620,7 @@ task collectInsertSizeMetrics {
 				String suffix = "_insertsize_metrics.txt"
 
 				Int threads
-				Int memory
+				Int memory = 2500
 				String apptainer_img = "gatk4:4.6.2.0"
 		}
 
@@ -1678,7 +1678,7 @@ task collectMultipleMetrics {
 				String suffix = "_multiple_metrics"
 
 				Int threads
-				Int memory
+				Int memory = 2500
 				String apptainer_img = "gatk4:4.6.2.0"
 		}
 
