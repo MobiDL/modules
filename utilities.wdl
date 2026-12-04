@@ -1270,6 +1270,7 @@ task rm_files {
 
 		Int threads = 1
 		Int memory = 2500
+		String apptainer_img = "ubuntu:22.04"
 	}
 
 	command <<<
@@ -1286,6 +1287,7 @@ task rm_files {
 	runtime {
 		cpu: threads
 		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
