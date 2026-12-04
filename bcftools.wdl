@@ -579,7 +579,7 @@ task mpileupCall {
 		File? targetsFile
 		String outputType = "v"
 
-		Int threads
+		Int threads = 1
 		Int memory = 2500
 		String apptainer_img = "bcftools:1.23.1"
 	}

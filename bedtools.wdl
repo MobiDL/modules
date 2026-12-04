@@ -40,7 +40,7 @@ task computeGenomecov {
 		String subStringReplace = ""
 		String suffix = "_genomecov.tsv"
 
-		Int threads
+		Int threads = 1
 		Int memory = 2500
 		String apptainer_img = "bedtools:2.31.1"
 	}
@@ -359,7 +359,7 @@ task mobiCNV {
 		String name   # 'runName' here, rather than usual sampleName
 		String suffix = ".xlsx"
 
-		Int threads
+		Int threads = 1
 		Int memory = 2500
 		String apptainer_img = "MobiCNV_1.3.sif"
 	}

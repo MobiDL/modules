@@ -1499,7 +1499,7 @@ task bedToPicardIntervalList {
 		#String? name  # Output files names hard-written bellow
 		String? suffix = if bait then ".Bait" else ""
 
-		Int threads
+		Int threads = 1
 		Int memory = 2500
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
@@ -1619,7 +1619,7 @@ task collectInsertSizeMetrics {
 				String subStringReplace = ""
 				String suffix = "_insertsize_metrics.txt"
 
-				Int threads
+				Int threads = 1
 				Int memory = 2500
 				String apptainer_img = "gatk4:4.6.2.0"
 		}
@@ -1677,7 +1677,7 @@ task collectMultipleMetrics {
 				String subStringReplace = ""
 				String suffix = "_multiple_metrics"
 
-				Int threads
+				Int threads = 1
 				Int memory = 2500
 				String apptainer_img = "gatk4:4.6.2.0"
 		}

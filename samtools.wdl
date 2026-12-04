@@ -211,7 +211,7 @@ task bedcov {
 		String subStringReplace = ""
 		String suffix = "_bedcov.bed"
 
-		Int threads
+		Int threads = 1
 		Int memory = 2500
 		String apptainer_img = "samtools:1.23.1"
 	}

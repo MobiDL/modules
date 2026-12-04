@@ -1379,7 +1379,7 @@ task covReport {
 		String subStringReplace = ""
 		String suffix = "_covreport.pdf"
 
-		Int threads
+		Int threads = 1
 		Int memory = 2500
 		String apptainer_img = "XXX"
 	}
