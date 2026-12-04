@@ -361,7 +361,7 @@ task mobiCNV {
 
 		Int threads = 1
 		Int memory = 2500
-		String apptainer_img = "MobiCNV_1.3.sif"
+		String apptainer_img = "MobiCNV:1.3"
 	}
 
 	String OutputFile = "~{outputPath}/~{subdir}/~{name}~{suffix}"
