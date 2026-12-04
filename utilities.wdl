@@ -1363,7 +1363,7 @@ task covReport {
 	}
 	input {
 		String path_exe = "java"
-		String covReportDir = "/bioinfo/softs/CovReport2"  # Path on cluster
+		String covReportDir
 		String covReportJar = "CovReport2.jar"
 
 		String genomeVersion
