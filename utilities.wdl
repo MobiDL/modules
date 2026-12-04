@@ -1370,7 +1370,6 @@ task covReport {
 
 		String genomeVersion
 		File geneFile
-		File refDict
 		File bam
 		File bamIndex
 
