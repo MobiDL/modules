@@ -1504,16 +1504,20 @@ task bedToPicardIntervalList {
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 	#String? baseName = if defined(name) then name else sub(basename(inBed),"(.*)\\.bed","$1")  # Output files names hard-written bellow
-	String OutFile = "~{outputPath}/~{subdir}/" + "picard" + "~{suffix}.interval_list"
+	String OutputFile = "~{outputPath}/~{subdir}/" + "picard" + "~{suffix}.interval_list"
 	String BedOut = "~{outputPath}/~{subdir}/" + "Intervals" + "~{suffix}.bed"
 
 	command <<<
+
+		if [[ ! -f "~{OutputFile}" ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
 
 		cp ~{bed} ~{BedOut}
 
 		~{path_exe} BedToIntervalList \
 			-I ~{bed} \
-			-O ~{OutFile} \
+			-O ~{OutputFile} \
 			-SD ~{refDict}
 
 	>>>
@@ -1525,7 +1529,7 @@ task bedToPicardIntervalList {
 	}
 
 	output {
-		File picardIntervals = "~{OutFile}"
+		File picardIntervals = "~{OutputFile}"
 		File bedIntervals = "~{BedOut}"
 	}
 }
