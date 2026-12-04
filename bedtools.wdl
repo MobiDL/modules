@@ -356,7 +356,7 @@ task mobiCNV {
 
 		String outputPath = "."
 		String subdir = ""
-		String name   # 'runName' here, rather than usual sampleName
+		String name = "mobicnv"  # 'runName' here, rather than usual sampleName
 		String suffix = ".xlsx"
 
 		Int threads = 1
