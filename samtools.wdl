@@ -116,10 +116,13 @@ task sort {
 			-o "~{OutputFile}" \
 			"~{bam}"
 
+		~{path_exe} index "~{OutputFile}"
+
 	>>>
 
 	output {
 		File outputFile = "~{OutputFile}"
+		File outputBai = outputFile + ".bai"
 	}
 
 	runtime {
