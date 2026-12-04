@@ -1363,8 +1363,8 @@ task covReport {
 	}
 	input {
 		String path_exe = "java"
-		String covReportDir
-		String covReportJar
+		String covReportDir = "/bioinfo/softs/CovReport2"  # Path on cluster
+		String covReportJar = "CovReport2.jar"
 
 		String genomeVersion
 		File geneFile
@@ -1381,7 +1381,7 @@ task covReport {
 
 		Int threads = 1
 		Int memory = 2500
-		String apptainer_img = "XXX"
+		String apptainer_img = "covReport:2"
 	}
 
 	File refSeqFile = "~{covReportDir}/RefSeqExons/RefSeqExon_~{genomeVersion}.only_NM.20.txt"
@@ -1394,7 +1394,7 @@ task covReport {
 			mkdir -p $(dirname "~{OutputFile}")
 		fi
 
-		xvfb-run "~{path_exe}" -jar "~{covReportDir}~{covReportJar}" \
+		xvfb-run "~{path_exe}" -jar "~{covReportDir}/~{covReportJar}" \
 			-i "~{bam}" \
 			-r "~{refSeqFile}" \
 			-g "~{geneFile}" \
