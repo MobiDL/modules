@@ -28,16 +28,10 @@ task get_version {
 		String path_exe = "deepvariant"
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
+		Int memory
 		String apptainer_img = "deepvariant:1.9.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	command <<<
 		~{path_exe} --version
@@ -48,9 +42,9 @@ task get_version {
 	}
 
 	runtime {
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 		queue: "avx"
 	}
 
@@ -64,11 +58,7 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes)',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -92,7 +82,7 @@ task deepvariant {
 		File bam
 		File bai = bam + ".bai"
 
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
 		String suffix = ".dv"
@@ -103,24 +93,19 @@ task deepvariant {
 		Boolean gunzip = true
 
 		Array[String]? postprocess_variants_extra_args
+		Array[String]? make_examples_extra_args
 
 		File? bed
 		
 		String model = "WES"
 
 		Int threads = 12
-		Int memoryByThreads = 768
-		String? memory
+		Int memory
 		String apptainer_img = "deepvariant:1.9.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseName = if defined(name) then name else sub(basename(bam),"\.(bam|cram)$","")
+	String? baseName = if defined(name) then name else sub(basename(bam),"\\.(bam|cram)$","")
 	String ext = if gunzip then ".vcf.gz" else ".vcf"
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
 
@@ -134,7 +119,8 @@ task deepvariant {
 			--ref ~{refFasta} \
 			--model_type ~{model} \
 			~{default="" "--regions " + bed} \
-			~{true="--postprocess_variants_extra_args" false="" defined(postprocess_variants_extra_args)} ~{default=""  sep="," postprocess_variants_extra_args} \
+			~{if defined(postprocess_variants_extra_args) then "--postprocess_variants_extra_args " else ""} ~{sep="," select_first([postprocess_variants_extra_args, []])} \
+			~{if defined(make_examples_extra_args) then "--make_examples_extra_args " else ""} ~{sep="," select_first([make_examples_extra_args, []])} \
 			--num_shards ~{threads} \
 			--output_vcf ~{outputFile}
 	>>>
@@ -145,10 +131,9 @@ task deepvariant {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{refFasta}" + "," + "~{bam}" + "~{default='' ',' + bed}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 		queue: "avx"  ## https://cromwell.readthedocs.io/en/latest/RuntimeAttributes/
 	}
 
@@ -174,7 +159,7 @@ task deepvariant {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Output file base name [default: sub(basename(bam),"\.(bam|cram)$","")].',
+			description: 'Output file base name [default: sub(basename(bam),"\\.(bam|cram)$","")].',
 			category: 'Output path/name option'
 		}
 		suffix: {
@@ -202,11 +187,7 @@ task deepvariant {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes)',
 			category: 'System'
 		}
 		apptainer_img: {
