@@ -240,7 +240,7 @@ task sort {
 		~{path_exe} sort \
 			--nthreads ~{threads} \
 			~{default="" "--tmpdir " + tempDir} \
-			~{default="" "--memory-limit " + memory} \
+			~{"--memory-limit " + memory}M \
 			~{default="" "--filter " + filter} \
 			~{true="--sort-by-name" false="--natural-sort" sortByReadName} \
 			--compression-level ~{compressionLevel} \
