@@ -379,7 +379,7 @@ task mobiCNV {
 		"~{path_exe}" \
 			~{"--type " + typeIn} \
 			--output "~{OutputFile}" \
-			--input MobiCNV_in
+			--input MobiCNV_in/
 
 	>>>
 
