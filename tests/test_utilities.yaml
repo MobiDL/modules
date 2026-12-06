@@ -1,0 +1,12 @@
+# /!\ Before running tests: isolate task in 'temp.wdl'
+# /!\ For 'special' tests to work, have to use 'pytest --kwd --basetemp=/tmp'
+
+- name: utilities multiQC
+  tags:
+    - task_level
+    - utilities
+    - multiQC
+  command: bash -c "mod=utilities tsk=multiQC && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
+  files:
+    - path: out-miniwdl/out/outputFile/report_multiqc.html
+      #md5sum: Cannot checksum HTML file

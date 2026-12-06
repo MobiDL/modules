@@ -1416,3 +1416,56 @@ task covReport {
 		File? outputFile = "~{OutputFile}"  # covreport output file is optional
 	}
 }
+
+task multiQC {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "multiqc"
+
+		String inputPath
+		Boolean overwriteExisting = false  # WARN: MobiDL v1 use 'true' here
+		File? configFile  # If provided, run ONLY 'custom' metrix
+		Array[String]? tasksOut  # To force exec after given tasks
+
+		String outputPath  = "."
+		String subdir = ""
+		String name = "report"  # Name of multiqc report
+		String suffix = "_multiqc"  # WARN: WithOUT extension here
+
+		Int threads = 1
+		Int memory = 2500
+		String apptainer_img = "multiqc:1.35"
+	}
+
+	String OutputFile = "~{outputPath}/~{subdir}/~{name}~{suffix}.html"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		~{path_exe} \
+			~{"--module custom_content --config " + configFile} \
+			~{true="--force" false="" overwriteExisting} \
+			--filename "~{name}~{suffix}" \
+			--outdir "~{outputPath}/" \
+			"~{inputPath}/"
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+}
