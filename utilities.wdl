@@ -1430,7 +1430,7 @@ task multiQC {
 		String inputPath
 		Boolean overwriteExisting = false  # WARN: MobiDL v1 use 'true' here
 		File? configFile  # If provided, run ONLY 'custom' metrix
-		Array[String]? tasksOut  # To force exec after given tasks
+		Array[File?] tasksOut  # To force exec after given tasks
 
 		String outputPath  = "."
 		String subdir = ""
