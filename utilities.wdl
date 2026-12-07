@@ -1450,7 +1450,7 @@ task multiQC {
 			mkdir -p $(dirname "~{OutputFile}")
 		fi
 
-		~{path_exe} \
+		"~{path_exe}" \
 			~{"--module custom_content --config " + configFile} \
 			~{true="--force" false="" overwriteExisting} \
 			--filename "~{name}~{suffix}" \
