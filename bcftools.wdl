@@ -626,3 +626,83 @@ task mpileupCall {
 		container: "~{apptainer_img}"
 	}
 }
+
+task IDsFromVcf {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "bcftools"
+		String csvtkExe = "csvtk"
+
+		String idList
+		File vcf
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
+		String subStringReplace = ""
+		String suffix = "_mqc.tsv"
+
+		Int threads = 1
+		Int memory = 2500
+		String apptainer_img = "bcftools_csvtk:1.23.1"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		# 1) Query by 'ID' field (PROS: independant from genome version)
+		snpListFile=snpIDs.list
+		tempFile=queried.tsv
+		echo "~{idList}" | tr ',' '\n' > "$snpListFile"
+		bcftools query \
+			--include 'ID==@snpIDs.list' \
+			--format '%ID[\t%GT]\n' \
+			"~{vcf}" > "$tempFile"
+		# MEMO: If NO identito found -> add at least 1 dummy row, for join at (2) to work even though
+		if [[ "$(cat "$tempFile" | wc -l)" -eq "0" ]] ; then
+			(echo "rsID"; bcftools query --list-samples "~{vcf}") |
+				"~{csvtkExe}" transpose --tabs -o "$tempFile"
+		fi
+		# 2) Join (on rsID) with list of expected identito SNP, to enforce 'Not found':
+		debugFinal=finalDebug.tsv
+		"~{csvtkExe}" join \
+			--tabs --no-header-row \
+			--left-join --na "0/0" \
+			--fields 1 \
+			-o "$debugFinal" \
+			"$snpListFile" "$tempFile"
+		# 3) Add header, sort rsID (to match GeneMapper order) and transpose (to have format complient with MultiQC):
+		"~{csvtkExe}" add-header "$debugFinal" \
+			--tabs \
+			--names rsID,"$(bcftools query --list-samples "~{vcf}" | "~{csvtkExe}" transpose)" |
+			"~{csvtkExe}" sort \
+				--tabs \
+				--keys rsID:u --levels rsID:"$snpListFile" |
+				"~{csvtkExe}" transpose \
+					--tabs \
+					-o "~{OutputFile}"
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+}
