@@ -627,7 +627,7 @@ task mpileupCall {
 	}
 }
 
-task IDsFromVcf {
+task GTfromIDs {
 	meta {
 		author: "David BAUX"
 		email: "d-baux(at)chu-montpellier.fr"

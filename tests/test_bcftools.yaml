@@ -12,12 +12,12 @@
     - path: out-miniwdl/out/outputVcf/sample.call.vcf
       #md5sum: Cannot checksum VCF
 
-- name: bcftools IDsFromVcf
+- name: bcftools GTfromIDs
   tags:
     - task_level
     - bcftools
-    - IDsFromVcf
-  command: bash -c "mod=bcftools tsk=IDsFromVcf && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
+    - GTfromIDs
+  command: bash -c "mod=bcftools tsk=GTfromIDs && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
   files:
     - path: out-miniwdl/out/outputFile/Identito_mqc.tsv
       md5sum: 136dcfbd646d1888d510b4fc56df56c3
