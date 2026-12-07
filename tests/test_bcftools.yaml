@@ -6,7 +6,7 @@
     - task_level
     - bcftools
     - mpileupCall
-  command: bash -c "mod=bcftools tsk=mpileupCall && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
+  command: bash -c "mod=bcftools tsk=mpileupCall && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
   files:
     - path: out-miniwdl/out/outputVcf/sample.call.vcf
       md5sum: dbe84f31a36d9cd9a082d9f16ec89739
