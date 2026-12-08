@@ -718,7 +718,7 @@ task GTfromSnpsBed {
 		String path_exe = "bcftools"
 		String csvtkExe = "csvtk"
 
-		File snpsBed  # 4th col of BED = rsID
+		File? snpsBed  # 4th col of BED = rsID
 		File vcf  # Eg: Produced by 'pileup+call'
 
 		String outputPath = "."
