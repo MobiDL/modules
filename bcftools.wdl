@@ -706,3 +706,74 @@ task GTfromIDs {
 		File outputFile = "~{OutputFile}"
 	}
 }
+
+task GTfromSnpsBed {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "bcftools"
+		String csvtkExe = "csvtk"
+
+		File snpsBed  # 4th col of BED = rsID
+		File vcf  # Eg: Produced by 'pileup+call'
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
+		String subStringReplace = ""
+		String suffix = "_mqc.tsv"
+
+		Int threads = 1
+		Int memory = 2500
+		String apptainer_img = "bcftools_csvtk:1.23.1"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/Identito~{suffix}"  # Fixed name (for mQC), with sampleName inside file
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		# Handle empty 'queried_tsv' by always adding a dummy row:
+		# (otherwise later join fail on empty 'queried_tsv')
+		(echo -e "chrF\t123\t0/0"; "~{path_exe}" query -f '%CHROM\t%POS\t[%GT]' "~{vcf}") > filled_query.tsv
+
+		# Keep only 4 first cols of BED (to work both on 4-cols and 6-cols BED):
+		cut -f 1-4 "~{snpsBed}" > first_four.bed
+
+		# Join on vcf POS and 3rd col of BED (and CHROM):
+		# MEMO: Left-join to keep also 'not found' SNPs (GT = '0/0')
+		"~{csvtkExe}" join \
+			--num-cpus ~{threads} \
+			--tabs --no-header-row -f '1,3;1,2' --left-join --na "0/0" \
+			--out-file joint.tsv \
+			first_four.bed filled_query.tsv
+
+		# Bellow file used to enforce sort order of SNP (based on snpsBed):
+		cut -f4 "~{snpsBed}" > identito_IDs.list
+
+		cut -f 4,5 joint.tsv \
+			| "~{csvtkExe}" sort --tabs --no-header-row --keys 1:u --levels 1:identito_IDs.list \
+			| "~{csvtkExe}" add-header --tabs --names rsID,~{baseName} \
+			| "~{csvtkExe}" transpose --tabs --out-file "~{OutputFile}"
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+}

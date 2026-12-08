@@ -21,3 +21,13 @@
   files:
     - path: out-miniwdl/out/outputFile/Identito_mqc.tsv
       md5sum: 136dcfbd646d1888d510b4fc56df56c3
+
+- name: bcftools GTfromSnpsBed
+  tags:
+    - task_level
+    - bcftools
+    - GTfromSnpsBed
+  command: bash -c "mod=bcftools tsk=GTfromSnpsBed && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
+  files:
+    - path: out-miniwdl/out/outputFile/Identito_mqc.tsv
+      md5sum: 90671449409e56b95326ce0db33f2d9d
