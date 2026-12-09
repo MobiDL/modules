@@ -718,3 +718,92 @@ task filltags {
 		}
 	}
 }
+
+task index {
+	meta {
+		author: "Charles VAN GOETHEM"
+		email: "c-vangoethem(at)chu-montpellier.fr"
+		version: "0.1.0"
+		date: "2026-09-22"
+	}
+
+	input {
+		String path_exe = "bcftools"
+
+		File vcf
+		String outputPath
+		String subdir = ""
+		String? name
+
+		Int threads = 12
+		Int memoryByThreads = 768
+		String? memory
+		String apptainer_img = "bcftools:1.23.1"
+	}
+
+	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
+	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
+	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
+	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
+	Int memoryByThreadsMb = floor(totalMemMb/threads)
+
+	String oi = "~{outputPath}/~{subdir}/~{basename(vcf)}.tbi"
+
+
+	command <<<
+
+		~{path_exe} index \
+			--tbi \
+			~{vcf}
+		
+		mv ~{vcf}.tbi ~{oi}
+
+
+	>>>
+
+	output {
+		File index = oi
+	}
+
+	runtime {
+		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{vcf}" 
+		cpu: "~{threads}"
+		requested_memory_mb_per_core: "${memoryByThreadsMb}"
+		docker: "~{apptainer_img}"
+	}
+
+	parameter_meta {
+		path_exe: {
+			description: 'Path used as executable [default: "bcftools"]',
+			category: 'System'
+		}
+		vcf: {
+			description: "VCF/BCF file to left-align and normalize indels (extension: '.vcf.gz|.bcf')",
+			category: 'Required'
+		}
+		outputPath: {
+			description: 'Path where was generated output',
+			category: 'Output path/name option'
+		}
+		name: {
+			description: 'Output file base name [default: sub(basename(in),subString,"")].',
+			category: 'Output path/name option'
+		}
+		threads: {
+			description: 'Sets the number of threads [default: 1]',
+			category: 'System'
+		}
+		memory: {
+			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
+			category: 'System'
+		}
+		memoryByThreads: {
+			description: 'Sets the total memory to use (in M) [default: 768]',
+			category: 'System'
+		}
+		apptainer_img: {
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			category: 'System'
+		}
+	}
+}
