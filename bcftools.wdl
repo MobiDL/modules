@@ -561,7 +561,7 @@ task mpileupCall {
 		String argsCall = "-mv"
 
 		File refFasta
-		File refFai
+		File refFai = refFasta + ".fai"
 		File bam
 		File bamIndex
 

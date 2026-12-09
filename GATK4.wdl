@@ -1557,7 +1557,7 @@ task collectHsMetrics {
 		String suffix = "_hs_metrics.txt"
 
 		File refFasta
-		File refFai
+		File refFai = refFasta + ".fai"
 		Int coverageCap = 1000
 
 		Int threads = 1
@@ -1612,7 +1612,7 @@ task collectInsertSizeMetrics {
 				String path_exe = "gatk"
 
 				File refFasta
-				File refFai
+				File refFai = refFasta + ".fai"
 				File bam
 				File bamIndex
 
@@ -1670,7 +1670,7 @@ task collectMultipleMetrics {
 				String path_exe = "gatk"
 
 				File refFasta
-				File refFai
+				File refFai = refFasta + ".fai"
 				File bam
 				File bamIndex
 
