@@ -156,7 +156,6 @@ task norm {
 			~{default="" "--targets " + targets} \
 			~{default="" "--targets-file " + targetsFile} \
 			--output-type ~{outputType} \
-			~{true="-W" false="" index}~{idxFmt} \
 			--fasta-ref ~{refFasta} \
 			~{default="" "--check-ref " + checkRef} \
 			~{true="--remove-duplicates" false="" removeDuplicates} \
@@ -361,7 +360,6 @@ task view {
 			~{default="" "--targets " + targets} \
 			~{default="" "--targets-file " + targetsFile} \
 			--output-type ~{outputType} \
-			~{true="-W" false="" index}~{idxFmt} \
 			~{true="--trim-unseen-alleles" false="" trimUnseen} \
 			~{default="" '--include "' + include}~{true='"' false="" defined(include)} \
 			--output ~{outputFile} \
@@ -520,7 +518,6 @@ task sort {
 
 		~{path_exe} sort \
 			--output-type ~{outputType} \
-			~{true="-W" false="" index}~{idxFmt} \
 			-m ~{totalMem} \
 			--output ~{outputFile} \
 			~{vcf}
@@ -652,7 +649,6 @@ task filltags {
 
 		~{path_exe} +fill-tags \
 			--output-type ~{outputType} \
-			~{true="-W" false="" index}~{idxFmt} \
 			--output ~{outputFile} \
 			~{vcf} \
 			-- -t '~{sep="','" expressions}'
