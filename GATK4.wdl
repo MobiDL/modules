@@ -29,7 +29,7 @@ task get_version {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -61,7 +61,7 @@ task get_version {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -97,7 +97,7 @@ task splitIntervals {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -202,7 +202,7 @@ task splitIntervals {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -249,7 +249,7 @@ task baseRecalibrator {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -391,7 +391,7 @@ task baseRecalibrator {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -418,7 +418,7 @@ task gatherBQSRReports {
 
 		Int threads = 1
 		Int memory = 16000
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -490,7 +490,7 @@ task gatherBQSRReports {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -536,7 +536,7 @@ task applyBQSR {
 
 		Int threads = 1
 		Int memory = 16000
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -684,7 +684,7 @@ task applyBQSR {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -723,7 +723,7 @@ task leftAlignIndels {
 
 		Int threads = 1
 		Int memory = 16000
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -835,7 +835,7 @@ task leftAlignIndels {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -889,7 +889,7 @@ task haplotypeCaller {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -1042,7 +1042,7 @@ task haplotypeCaller {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -1070,7 +1070,7 @@ task gatherVcfs {
 
 		Int threads = 1
 		Int memory = 16000
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -1145,7 +1145,7 @@ task gatherVcfs {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -1175,7 +1175,7 @@ task splitVcfs {
 
 		Int threads = 1
 		Int memory = 16000
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -1261,7 +1261,7 @@ task splitVcfs {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -1289,7 +1289,7 @@ task variantFiltration  {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -1376,7 +1376,7 @@ task variantFiltration  {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -1403,7 +1403,7 @@ task mergeVcfs  {
 
 		Int threads = 1
 		Int memory = 16000
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
@@ -1473,7 +1473,7 @@ task mergeVcfs  {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -1501,7 +1501,7 @@ task bedToPicardIntervalList {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 	#String? baseName = if defined(name) then name else sub(basename(inBed),"(.*)\\.bed","$1")  # Output files names hard-written bellow
 	String OutputFile = "~{outputPath}/~{subdir}/" + "picard" + "~{suffix}.interval_list"
@@ -1562,7 +1562,7 @@ task collectHsMetrics {
 
 		Int threads = 1
 		Int memory = 16000
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
@@ -1625,7 +1625,7 @@ task collectInsertSizeMetrics {
 
 				Int threads = 1
 				Int memory = 2400
-				String apptainer_img = "gatk4:4.6.2.0"
+				String apptainer_img = "gatk4:4.6.1.0"
 		}
 
 		String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
@@ -1683,7 +1683,7 @@ task collectMultipleMetrics {
 
 				Int threads = 1
 				Int memory = 16000
-				String apptainer_img = "gatk4:4.6.2.0"
+				String apptainer_img = "gatk4:4.6.1.0"
 		}
 
 		String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)

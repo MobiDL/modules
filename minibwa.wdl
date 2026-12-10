@@ -29,7 +29,7 @@ task get_version {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "minibwa:0.3"
+		String apptainer_img = "minibwa:0.7"
 	}
 
 
@@ -61,7 +61,7 @@ task get_version {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: minibwa:0.3]',
+			description: 'Sets the apptainer image you want to use [default: minibwa:0.7]',
 			category: 'System'
 		}
 	}
@@ -95,7 +95,7 @@ task map {
 
 		Int threads = 24
 		Int memory = 2400
-		String apptainer_img = "minibwa:0.3"
+		String apptainer_img = "minibwa:0.7"
 	}
 
 
@@ -186,7 +186,7 @@ task map {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: minibwa:0.3]',
+			description: 'Sets the apptainer image you want to use [default: minibwa:0.7]',
 			category: 'System'
 		}
 	}

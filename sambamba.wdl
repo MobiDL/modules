@@ -29,7 +29,7 @@ task get_version {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "sambamba:1.0.1"
+		String apptainer_img = "sambamba:1.0.0"
 	}
 
 
@@ -61,7 +61,7 @@ task get_version {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.1]',
+			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.0]',
 			category: 'System'
 		}
 	}
@@ -95,7 +95,7 @@ task markdup {
 
 		Int threads = 24
 		Int memory = 2400
-		String apptainer_img = "sambamba:1.0.1"
+		String apptainer_img = "sambamba:1.0.0"
 	}
 
 
@@ -191,7 +191,7 @@ task markdup {
 			category: 'Tool option'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.1]',
+			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.0]',
 			category: 'System'
 		}
 	}
@@ -224,7 +224,7 @@ task sort {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "sambamba:1.0.1"
+		String apptainer_img = "sambamba:1.0.0"
 	}
 
 
@@ -315,7 +315,7 @@ task sort {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.1]',
+			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.0]',
 			category: 'System'
 		}
 	}
@@ -344,7 +344,7 @@ task flagstat {
 
 		Int threads = 24
 		Int memory = 2400
-		String apptainer_img = "sambamba:1.0.1"
+		String apptainer_img = "sambamba:1.0.0"
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
@@ -410,7 +410,7 @@ task flagstat {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.1]',
+			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.0]',
 			category: 'System'
 		}
 	}

@@ -29,7 +29,7 @@ task get_version {
 
 		Int threads = 24
 		Int memory = 2400
-        String apptainer_img = "fastp:1.3.6"
+        String apptainer_img = "fastp:0.23.4"
 	}
 
 
@@ -61,7 +61,7 @@ task get_version {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: fastp:1.3.6]',
+			description: 'Sets the apptainer image you want to use [default: fastp:0.23.4]',
 			category: 'System'
 		}
 	}
@@ -92,7 +92,7 @@ task fastp {
 
 		Int threads = 1
 		Int memory = 2400
-        String apptainer_img = "fastp:1.3.6"
+        String apptainer_img = "fastp:0.23.4"
 	}
 
 
@@ -181,7 +181,7 @@ task fastp {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: fastp:1.3.6]',
+			description: 'Sets the apptainer image you want to use [default: fastp:0.23.4]',
 			category: 'System'
 		}
 	}

@@ -29,7 +29,7 @@ task get_version {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "bcftools:1.23.1"
+		String apptainer_img = "bcftools:1.17"
 	}
 
 
@@ -61,7 +61,7 @@ task get_version {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
 	}
@@ -109,7 +109,7 @@ task norm {
 
 		Int threads = 12
 		Int memory = 2400
-		String apptainer_img = "bcftools:1.23.1"
+		String apptainer_img = "bcftools:1.17"
 	}
 
 
@@ -267,7 +267,7 @@ task norm {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
 	}
@@ -306,7 +306,7 @@ task view {
 
 		Int threads = 12
 		Int memory = 2400
-		String apptainer_img = "bcftools:1.23.1"
+		String apptainer_img = "bcftools:1.17"
 	}
 
 
@@ -424,7 +424,7 @@ task view {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
 	}
@@ -459,7 +459,7 @@ task sort {
 
 		Int threads = 12
 		Int memory = 2400
-		String apptainer_img = "bcftools:1.23.1"
+		String apptainer_img = "bcftools:1.17"
 	}
 
 
@@ -541,7 +541,7 @@ task sort {
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
 	}
@@ -581,7 +581,7 @@ task mpileupCall {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "bcftools:1.23.1"
+		String apptainer_img = "bcftools:1.17"
 	}
 
 	Map[String,String] extType = {"v" : ".vcf", "u" : ".bcf", "z" : ".vcf.gz", "b" : ".bcf.gz"}
