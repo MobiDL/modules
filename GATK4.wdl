@@ -417,7 +417,7 @@ task gatherBQSRReports {
 		String ext = ".bqsr.report"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 16000
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -486,7 +486,7 @@ task gatherBQSRReports {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -535,7 +535,7 @@ task applyBQSR {
 		Boolean bamMD5 = true
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 16000
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -680,7 +680,7 @@ task applyBQSR {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -722,7 +722,7 @@ task leftAlignIndels {
 		Boolean bamMD5 = true
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 16000
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -831,7 +831,7 @@ task leftAlignIndels {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -1069,7 +1069,7 @@ task gatherVcfs {
 		Boolean reorder = true
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 16000
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1141,7 +1141,7 @@ task gatherVcfs {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -1174,7 +1174,7 @@ task splitVcfs {
 		Int max_records  = 500000
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 16000
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1257,7 +1257,7 @@ task splitVcfs {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -1402,7 +1402,7 @@ task mergeVcfs  {
 		String suffix = ".merge"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 16000
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1469,7 +1469,7 @@ task mergeVcfs  {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -1561,7 +1561,7 @@ task collectHsMetrics {
 		Int coverageCap = 1000
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 16000
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1682,7 +1682,7 @@ task collectMultipleMetrics {
 				String suffix = "_multiple_metrics"
 
 				Int threads = 1
-				Int memory = 2500
+				Int memory = 16000
 				String apptainer_img = "gatk4:4.6.2.0"
 		}
 

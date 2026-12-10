@@ -96,7 +96,7 @@ task vcfpolyx {
 
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 16000
 		String apptainer_img = "jvarkit:2026.04.30"
 	}
 
@@ -195,7 +195,7 @@ task vcfpolyx {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {

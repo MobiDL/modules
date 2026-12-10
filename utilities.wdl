@@ -1438,7 +1438,7 @@ task multiQC {
 		String suffix = "_multiqc"  # WARN: WithOUT extension here
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 16000
 		String apptainer_img = "multiqc:1.35"
 	}
 
