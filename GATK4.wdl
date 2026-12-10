@@ -1373,14 +1373,15 @@ task variantFiltration  {
 	meta {
 		author: "Charles VAN GOETHEM"
 		email: "c-vangoethem(at)chu-montpellier.fr"
-		version: "0.1.0"
-		date: "2026-09-07"
+		version: "0.1.1"
+		date: "2026-09-22"
 	}
 
 	input {
 		String path_exe = "gatk"
 
 		File vcf
+		File? index
 		String outputPath
 		String subdir = ""
 		String? name
@@ -1411,23 +1412,11 @@ task variantFiltration  {
 			mkdir -p $(dirname ~{outputVcf})
 		fi
 
-
-		declare -a FILTER_ARGS
-
-		while IFS=$'\t' read -r name expr
-		do
-			FILTER_ARGS+=( --filter-name "$name" )
-			FILTER_ARGS+=( --filter-expression "$expr" )
-		done < <(
-			jq -r '.[] | [.left,.right] | @tsv' ~{pairs}
-		)
-
-
-		FILTERS=$(jq -r 'map("--filter-name \"" + .left + "\" --filter-expression \"" + .right + "\"") | join(" ")' ~{pairs})
-
+		readarray -d '' FILTERS < <(jq -j '.[] | "--filter-name\u0000" + .left + "\u0000--filter-expression\u0000" + .right + "\u0000"' ~{pairs})
+		
 		~{path_exe} VariantFiltration \
 			--variant ~{vcf} \
-			"${FILTER_ARGS[@]}" \
+			"${FILTERS[@]}" \
 			--output ~{outputVcf}
 			
 	>>>
