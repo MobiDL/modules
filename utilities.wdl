@@ -152,7 +152,7 @@ task convertBedToIntervals {
 		String? apptainer_img = "ubuntu:22.04"
 	}
 
-	String? outputName = if defined(name) then name else sub(basename(bed),".bed", "")
+	String? outputName = if defined(name) then name else sub(basename(inBed),".bed", "")
 	String OutputFile = "~{outputPath}/~{outputName}~{ext}"
 
 	command <<<
