@@ -152,7 +152,7 @@ task convertBedToIntervals {
 		String? apptainer_img = "ubuntu:22.04"
 	}
 
-	String? outputName = if defined(name) then name else sub(basename(inBed),".bed", "")
+	String? outputName = if defined(name) then name else sub(basename(bed),".bed", "")
 	String OutputFile = "~{outputPath}/~{outputName}~{ext}"
 
 	command <<<
@@ -161,14 +161,14 @@ task convertBedToIntervals {
 			mkdir -p $(dirname ~{OutputFile})
 		fi
 
-		grep -E -v "^track|^browser|^#" ~{bed} | \
-		awk -F "\t" '{
-			if($2 == $3){
-				$3++
-			}
-			$2++;
-			print $1":"$2"-"$3;
-		}' > ~{OutputFile}
+		grep -E -v "^track|^browser|^#" "~{bed}" \
+			| awk -F "\t" '{
+				if($2 == $3){
+					$3++
+				}
+				$2++;
+				print $1":"$2"-"$3;
+			}' > "~{OutputFile}"
 
 	>>>
 
