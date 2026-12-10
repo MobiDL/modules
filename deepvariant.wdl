@@ -99,7 +99,7 @@ task deepvariant {
 		
 		String model = "WES"
 
-		Int threads = 12
+		Int threads = 24
 		Int memory = 2500
 		String apptainer_img = "deepvariant:1.9.0"
 	}
@@ -183,7 +183,7 @@ task deepvariant {
 			category: 'Tool option'
 		}
 		threads: {
-			description: 'Sets the number of threads [default: 12]',
+			description: 'Sets the number of threads [default: 24]',
 			category: 'System'
 		}
 		memory: {

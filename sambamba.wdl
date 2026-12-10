@@ -93,7 +93,7 @@ task markdup {
 		Int? sortBufferSize
 		Int? bufferSize
 
-		Int threads = 1
+		Int threads = 24
 		Int memory = 2500
 		String apptainer_img = "sambamba:1.0.1"
 	}
@@ -167,7 +167,7 @@ task markdup {
 			category: 'Tool option'
 		}
 		threads: {
-			description: 'Sets the number of threads [default: 1]',
+			description: 'Sets the number of threads [default: 24]',
 			category: 'System'
 		}
 		memory: {
@@ -342,7 +342,7 @@ task flagstat {
 		String subStringReplace = ""
 		String suffix = ".flagstat"
 
-		Int threads = 1
+		Int threads = 24
 		Int memory = 2500
 		String apptainer_img = "sambamba:1.0.1"
 	}
@@ -402,7 +402,7 @@ task flagstat {
 			category: 'Output path/name option'
 		}
 		threads: {
-			description: 'Sets the number of threads [default: 1]',
+			description: 'Sets the number of threads [default: 24]',
 			category: 'System'
 		}
 		memory: {

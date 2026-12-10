@@ -27,7 +27,7 @@ task get_version {
 	input {
 		String path_exe = "fastp"
 
-		Int threads = 1
+		Int threads = 24
 		Int memory = 2500
         String apptainer_img = "fastp:1.3.6"
 	}
@@ -53,7 +53,7 @@ task get_version {
 			category: 'System'
 		}
 		threads: {
-			description: 'Sets the number of threads [default: 1]',
+			description: 'Sets the number of threads [default: 24]',
 			category: 'System'
 		}
 		memory: {
