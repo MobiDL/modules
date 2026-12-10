@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "fastp"
 
 		Int threads = 24
-		Int memory = 2500
+		Int memory = 2400
         String apptainer_img = "fastp:1.3.6"
 	}
 
@@ -57,7 +57,7 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -91,7 +91,7 @@ task fastp {
 		Boolean unpaired2 = false
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
         String apptainer_img = "fastp:1.3.6"
 	}
 
@@ -177,7 +177,7 @@ task fastp {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {

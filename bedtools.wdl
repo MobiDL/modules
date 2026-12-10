@@ -360,7 +360,7 @@ task mobiCNV {
 		String suffix = ".xlsx"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "MobiCNV:1.3"
 	}
 

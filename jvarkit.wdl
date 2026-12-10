@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "jvarkit"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "jvarkit:2026.04.30"
 	}
 
@@ -57,7 +57,7 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {

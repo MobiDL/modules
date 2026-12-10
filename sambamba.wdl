@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "sambamba"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "sambamba:1.0.1"
 	}
 
@@ -57,7 +57,7 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -94,7 +94,7 @@ task markdup {
 		Int? bufferSize
 
 		Int threads = 24
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "sambamba:1.0.1"
 	}
 
@@ -171,7 +171,7 @@ task markdup {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		hashTableSize: {
@@ -223,7 +223,7 @@ task sort {
 		String? tempDir
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "sambamba:1.0.1"
 	}
 
@@ -311,7 +311,7 @@ task sort {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -343,7 +343,7 @@ task flagstat {
 		String suffix = ".flagstat"
 
 		Int threads = 24
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "sambamba:1.0.1"
 	}
 

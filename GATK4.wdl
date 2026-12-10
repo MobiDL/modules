@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "gatk"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -57,7 +57,7 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -96,7 +96,7 @@ task splitIntervals {
 		Boolean intersectionRule = false
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -198,7 +198,7 @@ task splitIntervals {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -248,7 +248,7 @@ task baseRecalibrator {
 		Boolean intersectionRule = false
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -387,7 +387,7 @@ task baseRecalibrator {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -888,7 +888,7 @@ task haplotypeCaller {
 		String smithAndWaterman = "FASTEST_AVAILABLE"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1038,7 +1038,7 @@ task haplotypeCaller {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -1288,7 +1288,7 @@ task variantFiltration  {
 		Map[String, String] filters
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 
@@ -1372,7 +1372,7 @@ task variantFiltration  {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -1500,7 +1500,7 @@ task bedToPicardIntervalList {
 		String? suffix = if bait then ".Bait" else ""
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "gatk4:4.6.2.0"
 	}
 	#String? baseName = if defined(name) then name else sub(basename(inBed),"(.*)\\.bed","$1")  # Output files names hard-written bellow
@@ -1624,7 +1624,7 @@ task collectInsertSizeMetrics {
 				String suffix = "_insertsize_metrics.txt"
 
 				Int threads = 1
-				Int memory = 2500
+				Int memory = 2400
 				String apptainer_img = "gatk4:4.6.2.0"
 		}
 

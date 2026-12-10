@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "samtools"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "samtools:1.23.1"
 	}
 
@@ -57,7 +57,7 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -91,7 +91,7 @@ task sort {
 		File? refFasta
 
 		Int threads = 24
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "samtools:1.23.1"
 	}
 
@@ -181,7 +181,7 @@ task sort {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -266,7 +266,7 @@ task bamReadByChromosomes {
 		String uniqExe = "uniq"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "samtools:1.23.1"
 	}
 

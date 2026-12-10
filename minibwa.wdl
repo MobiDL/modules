@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "minibwa"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "minibwa:0.3"
 	}
 
@@ -57,7 +57,7 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -94,7 +94,7 @@ task map {
 		File fasta_mbw = fasta + ".mbw"
 
 		Int threads = 24
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "minibwa:0.3"
 	}
 
@@ -182,7 +182,7 @@ task map {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {

@@ -28,7 +28,7 @@ task get_version {
 		String path_exe = "bcftools"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "bcftools:1.23.1"
 	}
 
@@ -57,7 +57,7 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -108,7 +108,7 @@ task norm {
 		Int siteWin = 1000
 
 		Int threads = 12
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "bcftools:1.23.1"
 	}
 
@@ -263,7 +263,7 @@ task norm {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -305,7 +305,7 @@ task view {
 		String? include
 
 		Int threads = 12
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "bcftools:1.23.1"
 	}
 
@@ -420,7 +420,7 @@ task view {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -458,7 +458,7 @@ task sort {
 		String outputType = "z"
 
 		Int threads = 12
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "bcftools:1.23.1"
 	}
 
@@ -537,7 +537,7 @@ task sort {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -580,7 +580,7 @@ task mpileupCall {
 		String outputType = "v"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "bcftools:1.23.1"
 	}
 
@@ -649,7 +649,7 @@ task GTfromIDs {
 		String suffix = "_mqc.tsv"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "bcftools_csvtk:1.23.1"
 	}
 
@@ -729,7 +729,7 @@ task GTfromSnpsBed {
 		String suffix = "_mqc.tsv"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "bcftools_csvtk:1.23.1"
 	}
 

@@ -41,7 +41,7 @@ task findFiles {
 		Boolean executable = false
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -118,7 +118,7 @@ task findFiles {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -148,7 +148,7 @@ task convertBedToIntervals {
 		String ext =".intervals"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String? apptainer_img = "ubuntu:22.04"
 	}
 
@@ -204,7 +204,7 @@ task convertBedToIntervals {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
@@ -231,7 +231,7 @@ task makeLink {
 		Boolean softLink = false
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -286,7 +286,7 @@ task makeLink {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -313,7 +313,7 @@ task concatenateFiles {
 		String ext = ".gz"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -382,7 +382,7 @@ task concatenateFiles {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -422,7 +422,7 @@ task wget {
 		Array[String]? repReject
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -555,7 +555,7 @@ task wget {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -584,7 +584,7 @@ task gzip {
 		Boolean recursive = false
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -658,7 +658,7 @@ task gzip {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -681,7 +681,7 @@ task sortgtf {
 		String subStringReplace = ".sorted.$1"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -733,7 +733,7 @@ task sortgtf {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -756,7 +756,7 @@ task fai2bed {
 		String subStringReplace = ".bed"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -808,7 +808,7 @@ task fai2bed {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -830,7 +830,7 @@ task nanoVar2Bed {
 		String subStringReplace = "_igv_sorted.bed"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -918,7 +918,7 @@ task nanoVar2Bed {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -938,7 +938,7 @@ task bedPrimer2woutPrimer {
 		File bed
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -965,7 +965,7 @@ task bedPrimer2woutPrimer {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -994,7 +994,7 @@ task getColumn {
 
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -1058,7 +1058,7 @@ task getColumn {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -1079,7 +1079,7 @@ task filterBEDOnName {
 		Int? nbCol
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -1128,7 +1128,7 @@ task filterBEDOnName {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use (Int in bytes)',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 	}
@@ -1149,7 +1149,7 @@ task printStringtoFile {
 		Boolean Append = false
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -1189,7 +1189,7 @@ task printSoftVersion {
 		Boolean Append = false
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 
@@ -1227,7 +1227,7 @@ task mkDir {
 		String outputPath = "."
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 	}
 
 	command <<<
@@ -1269,7 +1269,7 @@ task rm_files {
 		Array[String] files
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "ubuntu:22.04"
 	}
 
@@ -1319,7 +1319,7 @@ task suffixArray {
         String suffix
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "ubuntu:22.04"
 	}
 
@@ -1381,7 +1381,7 @@ task covReport {
 		String suffix = "_covreport.pdf"
 
 		Int threads = 1
-		Int memory = 2500
+		Int memory = 2400
 		String apptainer_img = "covReport:2"
 	}
 
