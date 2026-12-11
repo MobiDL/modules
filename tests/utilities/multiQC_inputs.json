@@ -1,6 +1,6 @@
 {
   "inputPath": "/tmp/out-cromwell/",
-  "apptainer_img": "quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2",
+  "apptainer_img": "quay.io/biocontainers/multiqc:1.15--pyhdfd78af_0",
   "threads": 1,
   "memory": 2500
 }

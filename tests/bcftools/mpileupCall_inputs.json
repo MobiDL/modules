@@ -4,7 +4,7 @@
   "refFasta": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.fa",
   "refFai": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.fa.fai",
   "regionsFile": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bed/test.bed",
-  "apptainer_img": "quay.io/biocontainers/bcftools:1.23.1--hb2cee57_0",
+  "apptainer_img": "quay.io/biocontainers/bcftools:1.17--h3cc50cf_1",
   "threads": 1,
   "memory": 2500
 }

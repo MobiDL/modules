@@ -1,7 +1,7 @@
 {
   "bam": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bam/sample.bam",
   "bamIndex": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bam/sample.bam.bai",
-  "apptainer_img": "quay.io/biocontainers/sambamba:1.0.1--he614052_4",
+  "apptainer_img": "quay.io/biocontainers/sambamba:1.0--h6f6fda4_1",
   "threads": 1,
   "memory": 2500
 }
