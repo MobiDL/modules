@@ -31,3 +31,15 @@
   files:
     - path: out-miniwdl/out/outputFile/Identito_mqc.tsv
       md5sum: 90671449409e56b95326ce0db33f2d9d
+
+- name: bcftools view
+  tags:
+    - task_level
+    - bcftools
+    - view
+  command: bash -c "mod=bcftools tsk=view && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
+  files:
+    - path: out-miniwdl/out/outputvcf/sample.pileupCall.view.vcf.gz
+      #md5sum: Cannot checksum VCF file
+    - path: out-miniwdl/out/outputidx/sample.pileupCall.view.vcf.gz.tbi
+      #md5sum: Cannot checksum VCF file

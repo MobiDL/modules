@@ -125,6 +125,8 @@ task norm {
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
 
 	String multiallelics = if splitMA then "-~{multiallelicType}" else "+~{multiallelicType}"
+	String indexCmd = if index then "bcftools index --~{idxFmt} ~{outputFile}" else ""
+	#String indexCmd = "~{true="-W" false="" index}~{idxFmt}"  # Include in main cmd with newer bcftools
 
 	command <<<
 
@@ -140,7 +142,7 @@ task norm {
 			~{default="" "--targets " + targets} \
 			~{default="" "--targets-file " + targetsFile} \
 			--output-type ~{outputType} \
-			~{true="-W" false="" index}~{idxFmt} \
+			~{indexCmd} \
 			--fasta-ref ~{refFasta} \
 			~{default="" "--check-ref " + checkRef} \
 			~{true="--remove-duplicates" false="" removeDuplicates} \
@@ -151,6 +153,8 @@ task norm {
 			--threads ~{threads - 1} \
 			--site-win ~{siteWin} \
 			~{vcf}
+
+		~{indexCmd}
 
 	>>>
 
@@ -320,6 +324,8 @@ task view {
 
 	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
+	String indexCmd = if index then "bcftools index --~{idxFmt} ~{outputFile}" else ""
+	#String indexCmd = "~{true="-W" false="" index}~{idxFmt}"  # Include in main cmd with newer bcftools
 
 	command <<<
 
@@ -334,12 +340,13 @@ task view {
 			~{default="" "--targets " + targets} \
 			~{default="" "--targets-file " + targetsFile} \
 			--output-type ~{outputType} \
-			~{true="-W" false="" index}~{idxFmt} \
 			~{true="--trim-unseen-alleles" false="" trimUnseen} \
 			~{default="" '--include "' + include}~{true='"' false="" defined(include)} \
 			--output ~{outputFile} \
 			--threads ~{threads - 1} \
 			~{vcf}
+
+		~{indexCmd}
 
 	>>>
 
@@ -473,6 +480,8 @@ task sort {
 
 	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
+	String indexCmd = if index then "bcftools index --~{idxFmt} ~{outputFile}" else ""
+	#String indexCmd = "~{true="-W" false="" index}~{idxFmt}"  # Include in main cmd with newer bcftools
 
 	command <<<
 
@@ -482,9 +491,10 @@ task sort {
 
 		~{path_exe} sort \
 			--output-type ~{outputType} \
-			~{true="-W" false="" index}~{idxFmt} \
 			--output ~{outputFile} \
 			~{vcf}
+
+		~{indexCmd}
 
 	>>>
 
@@ -594,6 +604,8 @@ task mpileupCall {
 
 	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
 	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
+	String indexCmd = if index then "bcftools index --~{idxFmt} ~{OutputFile}" else ""
+	#String indexCmd = "~{true="-W" false="" index}~{idxFmt}"  # Include in main cmd with newer bcftools
 
 	command <<<
 
@@ -610,8 +622,9 @@ task mpileupCall {
 			"~{bam}" \
 			| bcftools call ~{argsCall} \
 				--output-type ~{outputType} \
-				~{true="--write-index" false="" index}~{idxFmt} \
 				--output "~{OutputFile}"
+
+		~{indexCmd}
 
 	>>>
 
@@ -744,7 +757,7 @@ task GTfromSnpsBed {
 
 		# Handle empty 'queried_tsv' by always adding a dummy row:
 		# (otherwise later join fail on empty 'queried_tsv')
-		(echo -e "chrF\t123\t0/0"; "~{path_exe}" query -f '%CHROM\t%POS\t[%GT]' "~{vcf}") > filled_query.tsv
+		(echo -e "chrF\t123\t0/0"; "~{path_exe}" query -f '%CHROM\t%POS\t[%GT]\n' "~{vcf}") > filled_query.tsv
 
 		# Keep only 4 first cols of BED (to work both on 4-cols and 6-cols BED):
 		cut -f 1-4 "~{snpsBed}" > first_four.bed
