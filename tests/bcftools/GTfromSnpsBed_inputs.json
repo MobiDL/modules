@@ -1,0 +1,7 @@
+{
+  "vcf": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/vcf/sample.pileupCall.vcf",
+  "snpsBed": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bed/snps.bed",
+  "apptainer_img": "community.wave.seqera.io/library/bcftools_csvtk:ae37527e2105bad7",
+  "threads": 1,
+  "memory": 2500
+}

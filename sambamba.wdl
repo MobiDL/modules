@@ -28,16 +28,10 @@ task get_version {
 		String path_exe = "sambamba"
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "sambamba:1.0.1"
+		Int memory = 2400
+		String apptainer_img = "sambamba:1.0.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	command <<<
 		~{path_exe} --version 2>&1 | head -2 | tail -1
@@ -48,9 +42,9 @@ task get_version {
 	}
 
 	runtime {
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -63,15 +57,11 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.1]',
+			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.0]',
 			category: 'System'
 		}
 	}
@@ -89,7 +79,7 @@ task markdup {
 		String path_exe = "sambamba"
 
 		File bam
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? sample
 		String suffix = ".markdup"
@@ -103,26 +93,20 @@ task markdup {
 		Int? sortBufferSize
 		Int? bufferSize
 
-		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "sambamba:1.0.1"
+		Int threads = 24
+		Int memory = 2400
+		String apptainer_img = "sambamba:1.0.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String sampleName = if defined(sample) then sample else sub(basename(bam),"(\.bam|\.sam|\.cram)","")
-	String outputBam = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam"
-	String outputBai = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam.bai"
+	String? sampleName = if defined(sample) then sample else sub(basename(bam),"(\\.bam|\\.sam|\\.cram)","")
+	String OutputBam = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam"
+	String OutputBai = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam.bai"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputBam}) ]]; then
-			mkdir -p $(dirname ~{outputBam})
+		if [[ ! -d $(dirname ~{OutputBam}) ]]; then
+			mkdir -p $(dirname ~{OutputBam})
 		fi
 
 		~{path_exe} markdup \
@@ -134,20 +118,19 @@ task markdup {
 			~{default="" "--overflow-list-size " + overflowListSize} \
 			~{default="" "--sort-buffer-size " + sortBufferSize} \
 			~{default="" "--io-buffer-size " + bufferSize} \
-			"~{bam}" "~{outputBam}"
+			"~{bam}" "~{OutputBam}"
 
 	>>>
 
 	output {
-		File outputBam = "~{outputBam}"
-		File outputBai = "~{outputBai}"
+		File outputBam = OutputBam
+		File outputBai = OutputBai
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{bam}" + "~{default='' ',' + tempDir}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -164,7 +147,7 @@ task markdup {
 			category: 'Output path/name option'
         }
 		sample: {
-			description: 'Sample name to use for output file name [default: sub(basename(in),"(\.bam|\.sam|\.cram)","")]',
+			description: 'Sample name to use for output file name [default: sub(basename(in),"(\\.bam|\\.sam|\\.cram)","")]',
 			category: 'Output path/name option'
 		}
 		bam: {
@@ -184,15 +167,11 @@ task markdup {
 			category: 'Tool option'
 		}
 		threads: {
-			description: 'Sets the number of threads [default: 1]',
+			description: 'Sets the number of threads [default: 24]',
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		hashTableSize: {
@@ -212,7 +191,7 @@ task markdup {
 			category: 'Tool option'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.1]',
+			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.0]',
 			category: 'System'
 		}
 	}
@@ -230,7 +209,7 @@ task sort {
 		String path_exe = "sambamba"
 
 		File bam
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? sample
 		String suffix = ".sort"
@@ -244,18 +223,12 @@ task sort {
 		String? tempDir
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "sambamba:1.0.1"
+		Int memory = 2400
+		String apptainer_img = "sambamba:1.0.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String sampleName = if defined(sample) then sample else sub(basename(bam),"(\.bam|\.sam|\.cram)","")
+	String? sampleName = if defined(sample) then sample else sub(basename(bam),"(\\.bam|\\.sam|\\.cram)","")
 	String outputFile = "~{outputPath}/~{subdir}/~{sampleName}~{suffix}.bam"
 
 	command <<<
@@ -267,9 +240,9 @@ task sort {
 		~{path_exe} sort \
 			--nthreads ~{threads} \
 			~{default="" "--tmpdir " + tempDir} \
-			~{default="" "--memory-limit " + memory} \
+			~{"--memory-limit " + memory}M \
 			~{default="" "--filter " + filter} \
-			~{default="" true="--sort-by-name" false="--natural-sort" sortByReadName} \
+			~{true="--sort-by-name" false="--natural-sort" sortByReadName} \
 			--compression-level ~{compressionLevel} \
 			~{true="--uncompressed-chunks" false="" uncompressedChuncks} \
 			--out "~{outputFile}" \
@@ -283,10 +256,9 @@ task sort {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{bam}" + "~{default='' ',' + tempDir}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -303,7 +275,7 @@ task sort {
 			category: 'Output path/name option'
         }
 		sample: {
-			description: 'Sample name to use for output file name [default: sub(basename(in),"(\.bam|\.sam|\.cram)","")]',
+			description: 'Sample name to use for output file name [default: sub(basename(in),"(\\.bam|\\.sam|\\.cram)","")]',
 			category: 'Output path/name option'
 		}
 		bam: {
@@ -339,15 +311,106 @@ task sort {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.1]',
+			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.0]',
+			category: 'System'
+		}
+	}
+}
+
+task flagstat {
+	meta {
+		author: "Charles VAN GOETHEM"
+		email: "c-vangoethem(at)chu-montpellier.fr"
+		version: "0.1.0"
+		date: "2026-09-30"
+	}
+
+	input {
+		String path_exe = "sambamba"
+
+		File bam
+		File bamIndex
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(bam|sam|cram)$"
+		String subStringReplace = ""
+		String suffix = ".flagstat"
+
+		Int threads = 24
+		Int memory = 2400
+		String apptainer_img = "sambamba:1.0.0"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		"~{path_exe}" flagstat \
+			--nthreads "~{threads}" \
+			"~{bam}" > "~{OutputFile}"
+
+	>>>
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	parameter_meta {
+		path_exe: {
+			description: 'Path used as executable [default: "sambamba"]',
+			category: 'System'
+		}
+		outputPath: {
+			description: 'Output path where bam file was generated. [default: pwd()]',
+			category: 'Output path/name option'
+		}
+		subdir: {
+			description: 'Subdirectory where to write output. [default: ""]',
+			category: 'Output path/name option'
+		}
+		name: {
+			description: 'Sample name to use for output file name [default: sub(basename(bam),"\\.(sam|bam|cram)","")]',
+			category: 'Output path/name option'
+		}
+		bam: {
+			description: 'Bam file to mark or remove duplicates.',
+			category: 'Required'
+		}
+		bamIndex: {
+			description: 'Bam file index to mark or remove duplicates.',
+			category: 'Required'
+		}
+		suffix: {
+			description: 'Suffix to add on the output file (e.g. sample.suffix) [default: ".flagstat"]',
+			category: 'Output path/name option'
+		}
+		threads: {
+			description: 'Sets the number of threads [default: 24]',
+			category: 'System'
+		}
+		memory: {
+			description: 'Sets the total memory to use ; with suffix M/G',
+			category: 'System'
+		}
+		apptainer_img: {
+			description: 'Sets the apptainer image you want to use [default: sambamba:1.0.0]',
 			category: 'System'
 		}
 	}

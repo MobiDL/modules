@@ -28,16 +28,10 @@ task get_version {
 		String path_exe = "bcftools"
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "bcftools:1.23.1"
+		Int memory = 2400
+		String apptainer_img = "bcftools:1.17"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	command <<<
 		~{path_exe} --version | head -1
@@ -48,9 +42,9 @@ task get_version {
 	}
 
 	runtime {
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -63,15 +57,11 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
 	}
@@ -89,10 +79,10 @@ task norm {
 		String path_exe = "bcftools"
 
 		File vcf
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\.(vcf|bcf)(\.gz)?$"
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
 		String subStringReplace = ""
 		String suffix = ".norm"
 
@@ -118,16 +108,10 @@ task norm {
 		Int siteWin = 1000
 
 		Int threads = 12
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "bcftools:1.23.1"
+		Int memory = 2400
+		String apptainer_img = "bcftools:1.17"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	Map[String,String] extType = {"v" : ".vcf", "u" : ".bcf", "z" : ".vcf.gz", "b" : ".bcf.gz"}
 	Map[String,String] idxType = {"v" : "", "u" : "csi", "z" : "tbi", "b" : "csi"}
@@ -137,10 +121,12 @@ task norm {
 	String idxFmt = idxType[outputType]
 	Boolean index = idx[outputType]
 
-	String baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
 
 	String multiallelics = if splitMA then "-~{multiallelicType}" else "+~{multiallelicType}"
+	String indexCmd = if index then "bcftools index --~{idxFmt} ~{outputFile}" else ""
+	#String indexCmd = "~{true="-W" false="" index}~{idxFmt}"  # Include in main cmd with newer bcftools
 
 	command <<<
 
@@ -167,6 +153,8 @@ task norm {
 			--site-win ~{siteWin} \
 			~{vcf}
 
+		~{indexCmd}
+
 	>>>
 
 	output {
@@ -175,10 +163,9 @@ task norm {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{refFasta}" + "," + "~{vcf}" + "~{default='' ',' + regionsFile}"  + "~{default='' ',' + targetsFile}" 
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -199,7 +186,7 @@ task norm {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Extension to remove from the input file [default: "\.(vcf|bcf)(\.gz)?$"]',
+			description: 'Extension to remove from the input file [default: "\\.(vcf|bcf)(\\.gz)?$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -279,15 +266,11 @@ task norm {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
 	}
@@ -305,10 +288,10 @@ task view {
 		String path_exe = "bcftools"
 
 		File vcf
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\.(vcf|bcf)(\.gz)?$"
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
 		String subStringReplace = ""
 		String suffix = ".view"
 
@@ -325,16 +308,10 @@ task view {
 		String? include
 
 		Int threads = 12
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "bcftools:1.23.1"
+		Int memory = 2400
+		String apptainer_img = "bcftools:1.17"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	Map[String,String] extType = {"v" : ".vcf", "u" : ".bcf", "z" : ".vcf.gz", "b" : ".bcf.gz"}
 	Map[String,String] idxType = {"v" : "", "u" : "csi", "z" : "tbi", "b" : "csi"}
@@ -344,8 +321,10 @@ task view {
 	String idxFmt = idxType[outputType]
 	Boolean index = idx[outputType]
 
-	String baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
+	String indexCmd = if index then "bcftools index --~{idxFmt} ~{outputFile}" else ""
+	#String indexCmd = "~{true="-W" false="" index}~{idxFmt}"  # Include in main cmd with newer bcftools
 
 	command <<<
 
@@ -366,6 +345,8 @@ task view {
 			--threads ~{threads - 1} \
 			~{vcf}
 
+		~{indexCmd}
+
 	>>>
 
 	output {
@@ -374,10 +355,9 @@ task view {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{vcf}" + "~{default='' ',' + regionsFile}"  + "~{default='' ',' + targetsFile}" 
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -398,7 +378,7 @@ task view {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Extension to remove from the input file [default: "\.(vcf|bcf)(\.gz)?$"]',
+			description: 'Extension to remove from the input file [default: "\\.(vcf|bcf)(\\.gz)?$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -446,15 +426,11 @@ task view {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
 	}
@@ -472,10 +448,10 @@ task sort {
 		String path_exe = "bcftools"
 
 		File vcf
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\.(vcf|bcf)(\.gz)?$"
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
 		String subStringReplace = ""
 		String suffix = ".sort"
 
@@ -488,16 +464,10 @@ task sort {
 		String outputType = "z"
 
 		Int threads = 12
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "bcftools:1.23.1"
+		Int memory = 2400
+		String apptainer_img = "bcftools:1.17"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	Map[String,String] extType = {"v" : ".vcf", "u" : ".bcf", "z" : ".vcf.gz", "b" : ".bcf.gz"}
 	Map[String,String] idxType = {"v" : "", "u" : "csi", "z" : "tbi", "b" : "csi"}
@@ -507,8 +477,10 @@ task sort {
 	String idxFmt = idxType[outputType]
 	Boolean index = idx[outputType]
 
-	String baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
+	String indexCmd = if index then "bcftools index --~{idxFmt} ~{outputFile}" else ""
+	#String indexCmd = "~{true="-W" false="" index}~{idxFmt}"  # Include in main cmd with newer bcftools
 
 	command <<<
 
@@ -518,9 +490,11 @@ task sort {
 
 		~{path_exe} sort \
 			--output-type ~{outputType} \
-			-m ~{totalMem} \
+			-m ~{totalMem}M \
 			--output ~{outputFile} \
 			~{vcf}
+
+		~{indexCmd}
 
 	>>>
 
@@ -530,10 +504,9 @@ task sort {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{vcf}" 
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -554,7 +527,7 @@ task sort {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Extension to remove from the input file [default: "\.(vcf|bcf)(\.gz)?$"]',
+			description: 'Extension to remove from the input file [default: "\\.(vcf|bcf)(\\.gz)?$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -574,15 +547,11 @@ task sort {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
 	}
@@ -603,7 +572,7 @@ task filltags {
 		String outputPath
 		String subdir = ""
 		String? name
-		String subString = "\.(vcf|bcf)(\.gz)?$"
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
 		String subStringReplace = ""
 		String suffix = ".fill-tags"
 
@@ -618,17 +587,10 @@ task filltags {
 		## Specific options
 		Array[String] expressions
 
-		Int threads = 12
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "bcftools:1.23.1"
+		Int threads = 1
+		Int memory = 2400
+		String apptainer_img = "bcftools:1.17"
 	}
-
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	Map[String,String] extType = {"v" : ".vcf", "u" : ".bcf", "z" : ".vcf.gz", "b" : ".bcf.gz"}
 	Map[String,String] idxType = {"v" : "", "u" : "csi", "z" : "tbi", "b" : "csi"}
@@ -638,7 +600,7 @@ task filltags {
 	String idxFmt = idxType[outputType]
 	Boolean index = idx[outputType]
 
-	String baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
 
 	command <<<
@@ -661,10 +623,9 @@ task filltags {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{vcf}" 
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -685,7 +646,7 @@ task filltags {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Extension to remove from the input file [default: "\.(vcf|bcf)(\.gz)?$"]',
+			description: 'Extension to remove from the input file [default: "\\.(vcf|bcf)(\\.gz)?$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -705,15 +666,11 @@ task filltags {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
 	}
@@ -736,19 +693,11 @@ task index {
 		String? name
 
 		Int threads = 12
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "bcftools:1.23.1"
+		Int memory = 2400
+		String apptainer_img = "bcftools:1.17"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
-
 	String oi = "~{outputPath}/~{subdir}/~{basename(vcf)}.tbi"
-
 
 	command <<<
 
@@ -758,7 +707,6 @@ task index {
 		
 		mv ~{vcf}.tbi ~{oi}
 
-
 	>>>
 
 	output {
@@ -766,10 +714,9 @@ task index {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{vcf}" 
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -794,16 +741,246 @@ task index {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: bcftools:1.23.1]',
+			description: 'Sets the apptainer image you want to use [default: bcftools:1.17]',
 			category: 'System'
 		}
+	}
+}
+
+task mpileupCall {
+	meta {
+		author: "Charles VAN GOETHEM"
+		email: "c-vangoethem(at)chu-montpellier.fr"
+		version: "0.1.0"
+		date: "2026-09-22"
+	}
+
+	input {
+		String path_exe = "bcftools"
+		String argsPileup = "-Ou"
+		String argsCall = "-mv"
+
+		File refFasta
+		File refFai = refFasta + ".fai"
+		File bam
+		File bamIndex
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(sam|bam|cram)$"
+		String subStringReplace = ""
+		String suffix = ".call"
+
+		## Common options
+		String? regions
+		File? regionsFile
+		String? targets
+		File? targetsFile
+		String outputType = "v"
+
+		Int threads = 1
+		Int memory = 2400
+		String apptainer_img = "bcftools:1.17"
+	}
+
+	Map[String,String] extType = {"v" : ".vcf", "u" : ".bcf", "z" : ".vcf.gz", "b" : ".bcf.gz"}
+	Map[String,String] idxType = {"v" : "", "u" : "csi", "z" : "tbi", "b" : "csi"}
+	Map[String,Boolean] idx = {"v" : false, "u" : true, "z" : true, "b" : true}
+
+	String ext = extType[outputType]
+	String idxFmt = idxType[outputType]
+	Boolean index = idx[outputType]
+
+	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
+	String indexCmd = if index then "bcftools index --~{idxFmt} ~{OutputFile}" else ""
+	#String indexCmd = "~{true="-W" false="" index}~{idxFmt}"  # Include in main cmd with newer bcftools
+
+	command <<<
+
+		if [[ ! -f "~{OutputFile}" ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		~{path_exe} mpileup \
+			~{argsPileup} -f "~{refFasta}" \
+			~{"-r " + regions} \
+			~{"-R " + regionsFile} \
+			~{"-t " + targets} \
+			~{"-T " + targetsFile} \
+			"~{bam}" \
+			| bcftools call ~{argsCall} \
+				--output-type ~{outputType} \
+				--output "~{OutputFile}"
+
+		~{indexCmd}
+
+	>>>
+
+	output {
+		File outputVcf = OutputFile
+		File? outputIdx = OutputFile + "." + idxFmt
+	}
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+}
+
+task GTfromIDs {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "bcftools"
+		String csvtkExe = "csvtk"
+
+		String idList
+		File vcf
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
+		String subStringReplace = ""
+		String suffix = "_mqc.tsv"
+
+		Int threads = 1
+		Int memory = 2400
+		String apptainer_img = "bcftools_csvtk:1.17"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		# 1) Query by 'ID' field (PROS: independant from genome version)
+		snpListFile=snpIDs.list
+		tempFile=queried.tsv
+		echo "~{idList}" | tr ',' '\n' > "$snpListFile"
+		bcftools query \
+			--include 'ID==@snpIDs.list' \
+			--format '%ID[\t%GT]\n' \
+			"~{vcf}" > "$tempFile"
+		# MEMO: If NO identito found -> add at least 1 dummy row, for join at (2) to work even though
+		if [[ "$(cat "$tempFile" | wc -l)" -eq "0" ]] ; then
+			(echo "rsID"; bcftools query --list-samples "~{vcf}") |
+				"~{csvtkExe}" transpose --tabs -o "$tempFile"
+		fi
+		# 2) Join (on rsID) with list of expected identito SNP, to enforce 'Not found':
+		debugFinal=finalDebug.tsv
+		"~{csvtkExe}" join \
+			--tabs --no-header-row \
+			--left-join --na "0/0" \
+			--fields 1 \
+			-o "$debugFinal" \
+			"$snpListFile" "$tempFile"
+		# 3) Add header, sort rsID (to match GeneMapper order) and transpose (to have format complient with MultiQC):
+		"~{csvtkExe}" add-header "$debugFinal" \
+			--tabs \
+			--names rsID,"$(bcftools query --list-samples "~{vcf}" | "~{csvtkExe}" transpose)" |
+			"~{csvtkExe}" sort \
+				--tabs \
+				--keys rsID:u --levels rsID:"$snpListFile" |
+				"~{csvtkExe}" transpose \
+					--tabs \
+					-o "~{OutputFile}"
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+}
+
+task GTfromSnpsBed {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "bcftools"
+		String csvtkExe = "csvtk"
+
+		File? snpsBed  # 4th col of BED = rsID
+		File vcf  # Eg: Produced by 'pileup+call'
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
+		String subStringReplace = ""
+		String suffix = "_mqc.tsv"
+
+		Int threads = 1
+		Int memory = 2400
+		String apptainer_img = "bcftools_csvtk:1.17"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/Identito~{suffix}"  # Fixed name (for mQC), with sampleName inside file
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		# Handle empty 'queried_tsv' by always adding a dummy row:
+		# (otherwise later join fail on empty 'queried_tsv')
+		(echo -e "chrF\t123\t0/0"; "~{path_exe}" query -f '%CHROM\t%POS\t[%GT]\n' "~{vcf}") > filled_query.tsv
+
+		# Keep only 4 first cols of BED (to work both on 4-cols and 6-cols BED):
+		cut -f 1-4 "~{snpsBed}" > first_four.bed
+
+		# Join on vcf POS and 3rd col of BED (and CHROM):
+		# MEMO: Left-join to keep also 'not found' SNPs (GT = '0/0')
+		"~{csvtkExe}" join \
+			--num-cpus ~{threads} \
+			--tabs --no-header-row -f '1,3;1,2' --left-join --na "0/0" \
+			--out-file joint.tsv \
+			first_four.bed filled_query.tsv
+
+		# Bellow file used to enforce sort order of SNP (based on snpsBed):
+		cut -f4 "~{snpsBed}" > identito_IDs.list
+
+		cut -f 4,5 joint.tsv \
+			| "~{csvtkExe}" sort --tabs --no-header-row --keys 1:u --levels 1:identito_IDs.list \
+			| "~{csvtkExe}" add-header --tabs --names rsID,~{baseName} \
+			| "~{csvtkExe}" transpose --tabs --out-file "~{OutputFile}"
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
 	}
 }

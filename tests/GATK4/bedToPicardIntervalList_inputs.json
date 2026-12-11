@@ -1,0 +1,7 @@
+{
+  "bed": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bed/test.bed",
+  "refDict": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.dict",
+  "apptainer_img": "quay.io/biocontainers/gatk4:4.6.1.0--py310hdfd78af_0",
+  "threads": 1,
+  "memory": 2500
+}

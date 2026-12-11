@@ -1,0 +1,5 @@
+{
+  "bed": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bed/test.bed",
+  "threads": 1,
+  "memory": 2500
+}

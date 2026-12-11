@@ -1,0 +1,6 @@
+{
+  "vcf": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/vcf/sample.pileupCall.vcf",
+  "threads": 1,
+  "apptainer_img": "quay.io/biocontainers/bcftools:1.17--h3cc50cf_1",
+  "memory": 2500
+}

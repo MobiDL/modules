@@ -1,0 +1,8 @@
+{
+  "bam": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bam/sample.bam",
+  "bamIndex": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bam/sample.bam.bai",
+  "intervalBedFile": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bed/test.bed",
+  "apptainer_img": "community.wave.seqera.io/library/bedtools_gawk:4963eae080e66d75",
+  "threads": 1,
+  "memory": 2500
+}

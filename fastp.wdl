@@ -27,17 +27,11 @@ task get_version {
 	input {
 		String path_exe = "fastp"
 
-		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-        String apptainer_img = "fastp:1.3.6"
+		Int threads = 24
+		Int memory = 2400
+        String apptainer_img = "fastp:0.23.4"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	command <<<
 		~{path_exe} --version
@@ -48,9 +42,9 @@ task get_version {
 	}
 
 	runtime {
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-        docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+        container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -59,19 +53,15 @@ task get_version {
 			category: 'System'
 		}
 		threads: {
-			description: 'Sets the number of threads [default: 1]',
+			description: 'Sets the number of threads [default: 24]',
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: fastp:1.3.6]',
+			description: 'Sets the apptainer image you want to use [default: fastp:0.23.4]',
 			category: 'System'
 		}
 	}
@@ -88,7 +78,7 @@ task fastp {
 	input {
 		String path_exe = "fastp"
 
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? sample
 		String subString = "(_S[0-9]+)?(_L[0-9][0-9][0-9])?(_R[12])?(_[0-9][0-9][0-9])?.(fastq|fq)(.gz)?"
@@ -101,18 +91,12 @@ task fastp {
 		Boolean unpaired2 = false
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-        String apptainer_img = "fastp:1.3.6"
+		Int memory = 2400
+        String apptainer_img = "fastp:0.23.4"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseName = if defined(sample) then sample else sub(basename(fastqR1),subString,subStringReplace)
+	String? baseName = if defined(sample) then sample else sub(basename(fastqR1),subString,subStringReplace)
 	String outputBase = "~{outputPath}/~{subdir}/~{baseName}"
 
 	command <<<
@@ -142,10 +126,9 @@ task fastp {
 	}
 
 	runtime {
-        bind_opt: "~{outputPath}/~{subdir}" + "," + "~{fastqR1}" + "," + "~{fastqR2}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-        docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+        container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -194,15 +177,11 @@ task fastp {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: fastp:1.3.6]',
+			description: 'Sets the apptainer image you want to use [default: fastp:0.23.4]',
 			category: 'System'
 		}
 	}

@@ -28,16 +28,10 @@ task get_version {
 		String path_exe = "gatk"
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "GATK4:4.6.2.0"
+		Int memory = 2400
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	command <<<
 		~{path_exe} --version | head -4 | tail -1
@@ -48,9 +42,9 @@ task get_version {
 	}
 
 	runtime {
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -63,15 +57,11 @@ task get_version {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: GATK4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -89,10 +79,10 @@ task splitIntervals {
 		String path_exe = "gatk"
 
 		File bed
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\.([a-zA-Z]*)$"
+		String subString = "\\.([a-zA-Z]*)$"
 		String subStringReplace = "-split"
 
 		File refFasta
@@ -106,18 +96,12 @@ task splitIntervals {
 		Boolean intersectionRule = false
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 2400
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseName = if defined(name) then name else sub(basename(bed),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(bed),subString,subStringReplace)
 	String outputRep = "~{outputPath}/~{subdir}/~{baseName}"
 
 	command <<<
@@ -143,10 +127,9 @@ task splitIntervals {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{refFasta}" + "," + "~{bed}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -167,11 +150,11 @@ task splitIntervals {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Output repertory name [default: sub(basename(in),"\.([a-zA-Z]*)$","")].',
+			description: 'Output repertory name [default: sub(basename(in),"\\.([a-zA-Z]*)$","")].',
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Extension to remove from the input file [default: "\.([a-zA-Z]*)$"]',
+			description: 'Extension to remove from the input file [default: "\\.([a-zA-Z]*)$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -215,15 +198,11 @@ task splitIntervals {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -242,7 +221,7 @@ task baseRecalibrator {
 
 		File bam
 		File bai = bam + ".bai"
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
 		File? bed
@@ -269,27 +248,20 @@ task baseRecalibrator {
 		Boolean intersectionRule = false
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 2400
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseNameIntervals = if defined(bed) then bed else ""
-	String baseIntervals = if defined(bed) then sub(basename(baseNameIntervals),subString_intervals,subStringReplace_intervals) else ""
+	String baseIntervals = if defined(bed) then sub(basename(select_first([bed,""])),subString_intervals,subStringReplace_intervals) else ""
 
-	String baseName = if defined(name) then name else sub(basename(bam),"\.(sam|bam|cram)$","")
-	String outputFile = "~{outputPath}/~{subdir}/~{baseName}.~{baseIntervals}~{ext}"
+	String? baseName = if defined(name) then name else sub(basename(bam),"\\.(sam|bam|cram)$","")
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}.~{baseIntervals}~{ext}"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputFile}) ]]; then
-			mkdir -p $(dirname ~{outputFile})
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
 		fi
 
 		~{path_exe} BaseRecalibrator \
@@ -307,19 +279,18 @@ task baseRecalibrator {
 			--interval-padding ~{intervalsPadding} \
 			--interval-merging-rule ~{true="OVERLAPPING_ONLY" false="ALL" overlappingRule} \
 			--interval-set-rule ~{true="INTERSECTION" false="UNION" intersectionRule} \
-			--output "~{outputFile}"
+			--output "~{OutputFile}"
 
 	>>>
 
 	output {
-		File outputFile = outputFile
+		File outputFile = OutputFile
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{bam}" + "," + "~{baseNameIntervals}" + "," + "~{refFasta}" + "~{default='' ',' + bed}" + "," + "~{sep=',' knownSites}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -352,7 +323,7 @@ task baseRecalibrator {
 			category: 'Output path/name option'
 		}
 		name: {
-			description: 'Output file base name [default: sub(basename(in),"\.(sam|bam|cram)$","")].',
+			description: 'Output file base name [default: sub(basename(in),"\\.(sam|bam|cram)$","")].',
 			category: 'Output path/name option'
 		}
 		ext: {
@@ -416,15 +387,11 @@ task baseRecalibrator {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -442,27 +409,21 @@ task gatherBQSRReports {
 		String path_exe = "gatk"
 
 		Array[File]+ reports
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "(\.[0-9]+)?\.recal$"
+		String subString = "(\\.[0-9]+)?\\.recal$"
 		String subStringReplace = ""
 		String ext = ".bqsr.report"
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 16000
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	String firstFile = basename(reports[0])
-	String baseName = if defined(name) then name else sub(basename(firstFile),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(firstFile),subString,subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{ext}"
 
 	command <<<
@@ -482,10 +443,9 @@ task gatherBQSRReports {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{sep=',' reports}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -514,7 +474,7 @@ task gatherBQSRReports {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Extension to remove from the input file [default: "(\.[0-9]+)?\.recal$"]',
+			description: 'Extension to remove from the input file [default: "(\\.[0-9]+)?\\.recal$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -526,15 +486,11 @@ task gatherBQSRReports {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -557,7 +513,7 @@ task applyBQSR {
 		File? intervals
 		String subString_intervals = "([0-9]+)-scattered.interval_list"
 		String subStringReplace_intervals = "$1"
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
 		String suffix = ".bqsr"
@@ -579,23 +535,16 @@ task applyBQSR {
 		Boolean bamMD5 = true
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 16000
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseNameIntervals = if defined(intervals) then intervals else ""
-	String baseIntervals = if defined(intervals) then "." + sub(basename(baseNameIntervals),subString_intervals,subStringReplace_intervals) else ""
+	String baseIntervals = if defined(intervals) then "." + sub(basename(select_first([intervals,""])),subString_intervals,subStringReplace_intervals) else ""
 
-	String baseName = if defined(name) then name else sub(basename(bam),"(.*)\.(sam|bam|cram)$","$1")
-	String ext = sub(basename(bam),"(.*)\.(sam|bam|cram)$","$2")
-	String outputBamFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{baseIntervals}\.~{ext}"
+	String? baseName = if defined(name) then name else sub(basename(bam),"(.*)\\.(sam|bam|cram)$","$1")
+	String ext = sub(basename(bam),"(.*)\\.(sam|bam|cram)$","$2")
+	String outputBamFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{baseIntervals}.~{ext}"
 	String outputBaiFile = sub(outputBamFile,"(m)$","i")
 
 	command <<<
@@ -628,10 +577,9 @@ task applyBQSR {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{bam}" + "," + "~{baseNameIntervals}" + "," + "~{refFasta}" + "," + "~{bqsrReport}" + "~{default='' ',' + intervals}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -732,15 +680,11 @@ task applyBQSR {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -759,7 +703,7 @@ task leftAlignIndels {
 
 		File bam
 		File bamIdx = sub(bam,"(m)$","i")
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
 		String suffix = ".leftAlign"
@@ -778,23 +722,16 @@ task leftAlignIndels {
 		Boolean bamMD5 = true
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 16000
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseNameIntervals = if defined(intervals) then intervals else ""
-	String baseIntervals = if defined(intervals) then sub(basename(baseNameIntervals),"([0-9]+)-scattered.interval_list","\.$1") else ""
+	String baseIntervals = if defined(intervals) then sub(basename(select_first([intervals,""])),"([0-9]+)-scattered.interval_list","\\.$1") else ""
 
-	String baseName = if defined(name) then name else sub(basename(bam),"(\.[0-9]+)?\.(sam|bam|cram)$","")
-	String ext = sub(basename(bam),"(.*)\.(sam|bam|cram)$","$2")
-	String outputBamFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{baseIntervals}\.~{ext}"
+	String? baseName = if defined(name) then name else sub(basename(bam),"(\\.[0-9]+)?\\.(sam|bam|cram)$","")
+	String ext = sub(basename(bam),"(.*)\\.(sam|bam|cram)$","$2")
+	String outputBamFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{baseIntervals}.~{ext}"
 	String outputBaiFile = sub(outputBamFile,"(m)$","i")
 
 	command <<<
@@ -823,10 +760,9 @@ task leftAlignIndels {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{bam}" + "," + "~{baseNameIntervals}" + "," + "~{refFasta}" + "~{default='' ',' + intervals}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -895,15 +831,11 @@ task leftAlignIndels {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -922,10 +854,10 @@ task haplotypeCaller {
 
 		Array[File] bam
 		Array[File] bai
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\.(sam|bam|cram)$"
+		String subString = "\\.(sam|bam|cram)$"
 		String subStringReplace = ".haplotypeCaller.vcf"
 		String subStringIntervals = "([0-9]+)-scattered.interval_list$"
 		String subStringReplaceIntervals = ".$1"
@@ -942,7 +874,7 @@ task haplotypeCaller {
 
 		## Annotation
 		File? dbsnp
-		File? dbsnpIdx = if defined(dbsnp) then  dbsnp + ".tbi" else refFasta # Need to be fixed but it works... Using structs or objects should fixed that
+		File? dbsnpIdx = if defined(dbsnp) then select_first([dbsnp]) + ".tbi" else refFasta # Need to be fixed but it works... Using structs or objects should fixed that
 
 		## Output
 		Boolean createVCFIdx = true
@@ -956,22 +888,15 @@ task haplotypeCaller {
 		String smithAndWaterman = "FASTEST_AVAILABLE"
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 2400
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseNameIntervals = if defined(intervals) then intervals else ""
-	String getIntervalsBase = if defined(intervals) then sub(basename(baseNameIntervals),subStringIntervals,subStringReplaceIntervals) else ""
+	String getIntervalsBase = if defined(intervals) then sub(basename(select_first([intervals,""])),subStringIntervals,subStringReplaceIntervals) else ""
 
 	String bn = if length(bam) == 1 then basename(bam[0]) else "MultiSample"
-	String baseName = if defined(name) then name + getIntervalsBase + subStringReplace else sub(bn,subString,getIntervalsBase + subStringReplace)
+	String? baseName = if defined(name) then select_first([name]) + getIntervalsBase + subStringReplace else sub(bn,subString,getIntervalsBase + subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}"
 
 	command <<<
@@ -1006,10 +931,9 @@ task haplotypeCaller {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{bam}" + "," + "~{baseNameIntervals}" + "," + "~{refFasta}" + "~{default='' ',' + intervals}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -1030,7 +954,7 @@ task haplotypeCaller {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Substring to replace (e.g. remove extension) [default: "\.(sam|bam|cram)$"]',
+			description: 'Substring to replace (e.g. remove extension) [default: "\\.(sam|bam|cram)$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -1114,15 +1038,11 @@ task haplotypeCaller {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -1143,25 +1063,19 @@ task gatherVcfs {
 		String? outputPath
 		String subdir = ""
 		String? name
-		String subString = "([a-zA-Z0-9_-]+)(\.[0-9]{4})?(\.[0-9a-zA-Z_-]+)?\.(vcf)(.gz)?$"
+		String subString = "([a-zA-Z0-9_-]+)(\\.[0-9]{4})?(\\.[0-9a-zA-Z_-]+)?\\.(vcf)(.gz)?$"
 		String subStringReplace = "$1$3.gather"
 
 		Boolean reorder = true
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 16000
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
 	String firstFile = basename(vcfs[0])
-	String baseName = if defined(name) then name else sub(basename(firstFile),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(firstFile),subString,subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}.vcf"
 
 	command <<<
@@ -1183,10 +1097,9 @@ task gatherVcfs {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{vcfs}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -1211,7 +1124,7 @@ task gatherVcfs {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Substring to replace (e.g. remove extension) [default: "(\.[0-9]+)?(\.[a-zA-Z_-]+)?\.(vcf)$"]',
+			description: 'Substring to replace (e.g. remove extension) [default: "(\\.[0-9]+)?(\\.[a-zA-Z_-]+)?\\.(vcf)$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -1228,15 +1141,11 @@ task gatherVcfs {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -1254,10 +1163,10 @@ task splitVcfs {
 		String path_exe = "gatk"
 
 		File vcf
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\.(vcf)(.gz)?$"
+		String subString = "\\.(vcf)(.gz)?$"
 		String subStringReplace = ""
 
 		Boolean strict = true
@@ -1265,25 +1174,19 @@ task splitVcfs {
 		Int max_records  = 500000
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 16000
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
-	String outputIndels = "~{outputPath}/~{subdir}/~{baseName}.indels.vcf"
-	String outputSnps = "~{outputPath}/~{subdir}/~{baseName}.snps.vcf"
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String OutputIndels = "~{outputPath}/~{subdir}/~{baseName}.indels.vcf"
+	String OutputSnps = "~{outputPath}/~{subdir}/~{baseName}.snps.vcf"
 
 	command <<<
 
-		if [[ ! -d $(dirname ~{outputSnps}) ]]; then
-			mkdir -p $(dirname ~{outputSnps})
+		if [[ ! -d $(dirname ~{OutputSnps}) ]]; then
+			mkdir -p $(dirname ~{OutputSnps})
 		fi
 
 		~{path_exe} SplitVcfs \
@@ -1291,22 +1194,21 @@ task splitVcfs {
 			--CREATE_INDEX ~{true="true" false="false" strict} \
 			--MAX_RECORDS_IN_RAM ~{max_records} \
 			--INPUT ~{vcf} \
-			--INDEL_OUTPUT ~{outputIndels} \
-			--SNP_OUTPUT ~{outputSnps}
+			--INDEL_OUTPUT ~{OutputIndels} \
+			--SNP_OUTPUT ~{OutputSnps}
 	>>>
 
 	output {
-		File outputIndels = outputIndels
+		File outputIndels = OutputIndels
 		File? outputIndelsIdx = outputIndels + ".idx"
-		File outputSnps = outputSnps
+		File outputSnps = OutputSnps
 		File? outputSnpsIdx = outputSnps + ".idx"
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{vcf}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -1331,7 +1233,7 @@ task splitVcfs {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Substring to replace (e.g. remove extension) [default: "\.(vcf)(.gz)?$"]',
+			description: 'Substring to replace (e.g. remove extension) [default: "\\.(vcf)(.gz)?$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -1355,15 +1257,11 @@ task splitVcfs {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -1382,27 +1280,21 @@ task variantFiltration  {
 
 		File vcf
 		File? index
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\.(vcf)(.gz)?$"
+		String subString = "\\.(vcf)(.gz)?$"
 		String subStringReplace = ".filter"
 
-		Array[Pair[String, String]] filters
+		Map[String, String] filters
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 2400
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
 	String outputVcf = "~{outputPath}/~{subdir}/~{baseName}.vcf"
 
 	File pairs = write_json(filters) 
@@ -1426,10 +1318,9 @@ task variantFiltration  {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{vcf}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -1454,7 +1345,7 @@ task variantFiltration  {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Substring to replace (e.g. remove extension) [default: "\.(vcf)(.gz)?$"]',
+			description: 'Substring to replace (e.g. remove extension) [default: "\\.(vcf)(.gz)?$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -1470,15 +1361,11 @@ task variantFiltration  {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 2400]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
@@ -1496,26 +1383,20 @@ task mergeVcfs  {
 		String path_exe = "gatk"
 
 		Array[File] vcfs
-		String outputPath
+		String outputPath = "."
 		String subdir = ""
 		String? name
-		String subString = "\.(vcf)(.gz)?$"
+		String subString = "\\.(vcf)(.gz)?$"
 		String subStringReplace = ""
 		String suffix = ".merge"
 
 		Int threads = 1
-		Int memoryByThreads = 768
-		String? memory
-		String apptainer_img = "gatk4:4.6.2.0"
+		Int memory = 16000
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
-	String totalMem = if defined(memory) then memory else memoryByThreads*threads + "M"
-	Boolean inGiga = (sub(totalMem,"([0-9]+)(M|G)", "$2") == "G")
-	Int memoryValue = sub(totalMem,"([0-9]+)(M|G)", "$1")
-	Int totalMemMb = if inGiga then memoryValue*1024 else memoryValue
-	Int memoryByThreadsMb = floor(totalMemMb/threads)
 
-	String baseName = if defined(name) then name else sub(basename(vcfs[0]),subString,subStringReplace)
+	String? baseName = if defined(name) then name else sub(basename(vcfs[0]),subString,subStringReplace)
 	String outputVcf = "~{outputPath}/~{subdir}/~{baseName}~{suffix}.vcf"
 
 	command <<<
@@ -1534,10 +1415,9 @@ task mergeVcfs  {
 	}
 
 	runtime {
-		bind_opt: "~{outputPath}/~{subdir}" + "," + "~{sep=',' vcfs}"
-		cpu: "~{threads}"
-		requested_memory_mb_per_core: "${memoryByThreadsMb}"
-		docker: "~{apptainer_img}"
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
 	}
 
 	parameter_meta {
@@ -1562,7 +1442,7 @@ task mergeVcfs  {
 			category: 'Output path/name option'
 		}
 		subString: {
-			description: 'Substring to replace (e.g. remove extension) [default: "\.(vcf)(.gz)?$"]',
+			description: 'Substring to replace (e.g. remove extension) [default: "\\.(vcf)(.gz)?$"]',
 			category: 'Output path/name option'
 		}
 		subStringReplace: {
@@ -1578,17 +1458,259 @@ task mergeVcfs  {
 			category: 'System'
 		}
 		memory: {
-			description: 'Sets the total memory to use ; with suffix M/G [default: (memoryByThreads*threads)M]',
-			category: 'System'
-		}
-		memoryByThreads: {
-			description: 'Sets the total memory to use (in M) [default: 768]',
+			description: 'Sets the total memory to use (Int in bytes) [default: 16000]',
 			category: 'System'
 		}
 		apptainer_img: {
-			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.2.0]',
+			description: 'Sets the apptainer image you want to use [default: gatk4:4.6.1.0]',
 			category: 'System'
 		}
 	}
 }
 
+task bedToPicardIntervalList {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		# https://software.broadinstitute.org/gatk/documentation/tooldocs/current/picard_util_BedToIntervalList.php
+		String path_exe = "gatk"
+
+		File refDict
+		File bed
+		Boolean bait = false
+
+		String outputPath = "."
+		String subdir = ""
+		#String? name  # Output files names hard-written bellow
+		String? suffix = if bait then ".Bait" else ""
+
+		Int threads = 1
+		Int memory = 2400
+		String apptainer_img = "gatk4:4.6.1.0"
+	}
+	#String? baseName = if defined(name) then name else sub(basename(inBed),"(.*)\\.bed","$1")  # Output files names hard-written bellow
+	String OutputFile = "~{outputPath}/~{subdir}/" + "picard" + "~{suffix}.interval_list"
+	String BedOut = "~{outputPath}/~{subdir}/" + "Intervals" + "~{suffix}.bed"
+
+	command <<<
+
+		if [[ ! -f "~{OutputFile}" ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		cp ~{bed} ~{BedOut}
+
+		~{path_exe} BedToIntervalList \
+			-I ~{bed} \
+			-O ~{OutputFile} \
+			-SD ~{refDict}
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File picardIntervals = "~{OutputFile}"
+		File bedIntervals = "~{BedOut}"
+	}
+}
+
+task collectHsMetrics {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "gatk"
+
+		File bam
+		File bamIndex
+		File targetIntervals
+		File baitIntervals = targetIntervals
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(bam|sam|cram)$"
+		String subStringReplace = ""
+		String suffix = "_hs_metrics.txt"
+
+		File refFasta
+		File refFai = refFasta + ".fai"
+		Int coverageCap = 1000
+
+		Int threads = 1
+		Int memory = 16000
+		String apptainer_img = "gatk4:4.6.1.0"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname ~{OutputFile}) ]]; then
+			mkdir -p $(dirname ~{OutputFile})
+		fi
+
+		~{path_exe} CollectHsMetrics \
+			-R ~{refFasta} \
+			-I ~{bam} \
+			-O ~{OutputFile} \
+			--BAIT_INTERVALS "~{baitIntervals}" \
+			--TARGET_INTERVALS "~{targetIntervals}" \
+			--COVERAGE_CAP "~{coverageCap}"
+
+	>>>
+
+	output {
+		File outputFile = OutputFile
+	}
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+}
+
+###########
+# USELESS #
+###########
+# GATK 'collectMultipleMetrics' already generates 'insert_size' metrics ???
+# (but MobiDL v1 run also 'collectInsertSizeMetrics', with different filenames)
+#
+task collectInsertSizeMetrics {
+		meta {
+				author: "David BAUX"
+				email: "d-baux(at)chu-montpellier.fr"
+				version: "0.0.1"
+				date: "2023-09-04"
+		}
+		input {
+				String path_exe = "gatk"
+
+				File refFasta
+				File refFai = refFasta + ".fai"
+				File bam
+				File bamIndex
+
+				String outputPath = "."
+				String subdir = ""
+				String? name
+				String subString = "\\.(bam|sam|cram)$"
+				String subStringReplace = ""
+				String suffix = "_insertsize_metrics.txt"
+
+				Int threads = 1
+				Int memory = 2400
+				String apptainer_img = "gatk4:4.6.1.0"
+		}
+
+		String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+		String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+		String OutputPDF = "~{outputPath}/~{subdir}/~{baseName}_insertsize_metrics.pdf"
+
+		command <<<
+
+			if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+				mkdir -p $(dirname "~{OutputFile}")
+			fi
+
+			~{path_exe} CollectInsertSizeMetrics \
+				-R "~{refFasta}" \
+				-I "~{bam}" \
+				-H "~{OutputPDF}" \
+				-O "~{OutputFile}" \
+				-M 0.5
+
+		>>>
+
+		runtime {
+				cpu: threads
+				requested_memory_mb_per_core: memory
+				container: "~{apptainer_img}"
+		}
+
+		output {
+				File insertSizeMetricsTxt  = "~{OutputFile}"
+				File insertSizeMetricsPdf  = "~{OutputPDF}"
+		}
+}
+
+task collectMultipleMetrics {
+		meta {
+				author: "David BAUX"
+				email: "d-baux(at)chu-montpellier.fr"
+				version: "0.0.1"
+				date: "2023-09-04"
+		}
+		input {
+				String path_exe = "gatk"
+
+				File refFasta
+				File refFai = refFasta + ".fai"
+				File bam
+				File bamIndex
+
+				String outputPath = "."
+				String subdir = ""
+				String? name
+				String subString = "\\.(bam|sam|cram)$"
+				String subStringReplace = ""
+				String suffix = "_multiple_metrics"
+
+				Int threads = 1
+				Int memory = 16000
+				String apptainer_img = "gatk4:4.6.1.0"
+		}
+
+		String? baseName = if defined(name) then name else sub(basename(bam),subString,subStringReplace)
+		String OutPrefix = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+		command <<<
+
+			if [[ ! -d $(dirname "~{OutPrefix}") ]]; then
+				mkdir -p $(dirname "~{OutPrefix}")
+			fi
+
+			~{path_exe} CollectMultipleMetrics \
+				-I "~{bam}" \
+				-R "~{refFasta}" \
+				-O "~{OutPrefix}" \
+				--PROGRAM CollectAlignmentSummaryMetrics \
+				--PROGRAM CollectBaseDistributionByCycle \
+				--PROGRAM CollectInsertSizeMetrics \
+				--PROGRAM MeanQualityByCycle \
+				--PROGRAM QualityScoreDistribution
+
+		>>>
+
+		runtime {
+				cpu: threads
+				requested_memory_mb_per_core: memory
+				container: "~{apptainer_img}"
+		}
+
+		output {
+			File alignmentSummaryMetricsTxt = "~{OutPrefix}.alignment_summary_metrics"
+			File baseDistributionByCycleMetricsTxt = "~{OutPrefix}.base_distribution_by_cycle_metrics"
+			File baseDistributionByCycleMetricsPdf = "~{OutPrefix}.base_distribution_by_cycle.pdf"
+			File insertSizeMetricsTxt = "~{OutPrefix}.insert_size_metrics"
+			File insertSizeMetricsPdf = "~{OutPrefix}.insert_size_histogram.pdf"
+			File qualityByCycleMetricsTxt = "~{OutPrefix}.quality_by_cycle_metrics"
+			File qualityByCycleMetricsPdf = "~{OutPrefix}.quality_by_cycle.pdf"
+			File qualityDistributionMetricsTxt = "~{OutPrefix}.quality_distribution_metrics"
+			File qualityDistributionMetricsPdf = "~{OutPrefix}.quality_distribution.pdf"
+		}
+}
