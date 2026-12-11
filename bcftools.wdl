@@ -650,7 +650,7 @@ task GTfromIDs {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "bcftools_csvtk:1.23.1"
+		String apptainer_img = "bcftools_csvtk:1.17"
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
@@ -730,7 +730,7 @@ task GTfromSnpsBed {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "bcftools_csvtk:1.23.1"
+		String apptainer_img = "bcftools_csvtk:1.17"
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
