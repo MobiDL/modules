@@ -29,7 +29,7 @@ task get_version {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "deepvariant:1.9.0"
+		String apptainer_img = "deepvariant:1.9.0" # or deepsomatic
 	}
 
 
@@ -101,7 +101,7 @@ task deepvariant {
 
 		Int threads = 24
 		Int memory = 2400
-		String apptainer_img = "deepvariant:1.9.0"
+		String apptainer_img = "deepvariant:1.9.0" # or deepsomatic
 	}
 
 
