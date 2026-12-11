@@ -1272,7 +1272,7 @@ task variantFiltration  {
 		author: "Charles VAN GOETHEM"
 		email: "c-vangoethem(at)chu-montpellier.fr"
 		version: "0.1.1"
-		date: "2026-09-07"
+		date: "2026-09-22"
 	}
 
 	input {
@@ -1305,7 +1305,7 @@ task variantFiltration  {
 		fi
 
 		readarray -d '' FILTERS < <(jq -j '.[] | "--filter-name\u0000" + .left + "\u0000--filter-expression\u0000" + .right + "\u0000"' ~{pairs})
-
+		
 		~{path_exe} VariantFiltration \
 			--variant ~{vcf} \
 			"${FILTERS[@]}" \

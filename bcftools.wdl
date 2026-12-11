@@ -142,7 +142,6 @@ task norm {
 			~{default="" "--targets " + targets} \
 			~{default="" "--targets-file " + targetsFile} \
 			--output-type ~{outputType} \
-			~{indexCmd} \
 			--fasta-ref ~{refFasta} \
 			~{default="" "--check-ref " + checkRef} \
 			~{true="--remove-duplicates" false="" removeDuplicates} \
@@ -491,6 +490,7 @@ task sort {
 
 		~{path_exe} sort \
 			--output-type ~{outputType} \
+			-m ~{totalMem}M \
 			--output ~{outputFile} \
 			~{vcf}
 
@@ -756,7 +756,7 @@ task mpileupCall {
 		author: "Charles VAN GOETHEM"
 		email: "c-vangoethem(at)chu-montpellier.fr"
 		version: "0.1.0"
-		date: "2026-09-15"
+		date: "2026-09-22"
 	}
 
 	input {
