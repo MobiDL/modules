@@ -490,7 +490,7 @@ task sort {
 
 		~{path_exe} sort \
 			--output-type ~{outputType} \
-			-m ~{totalMem}M \
+			-m ~{memory}M \
 			--output ~{outputFile} \
 			~{vcf}
 
