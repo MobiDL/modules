@@ -602,6 +602,8 @@ task filltags {
 
 	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
 	String outputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
+	String indexCmd = if index then "bcftools index --~{idxFmt} ~{outputFile}" else ""
+	#String indexCmd = "~{true="-W" false="" index}~{idxFmt}"  # Include in main cmd with newer bcftools
 
 	command <<<
 
@@ -614,6 +616,8 @@ task filltags {
 			--output ~{outputFile} \
 			~{vcf} \
 			-- -t '~{sep="','" expressions}'
+
+		~{indexCmd}
 
 	>>>
 
