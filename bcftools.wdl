@@ -1008,7 +1008,7 @@ task stats {
 
 		Int threads = 1
 		Int memory = 2500
-		String apptainer_img = "gatk4:4.6.2.0"
+		String apptainer_img = "bcftools:1.17"
 	}
 
 	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
