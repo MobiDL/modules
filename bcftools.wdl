@@ -984,3 +984,53 @@ task GTfromSnpsBed {
 		File outputFile = "~{OutputFile}"
 	}
 }
+
+task stats {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "bcftools"
+
+		File? vcfIndex
+		File vcf
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
+		String subStringReplace = ""
+		String suffix = ".hc"
+		String ext = ".stats.txt"
+
+		Int threads = 1
+		Int memory = 2500
+		String apptainer_img = "gatk4:4.6.2.0"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}~{ext}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		"~{path_exe}" stats "~{vcf}" > "~{OutputFile}"
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+}
