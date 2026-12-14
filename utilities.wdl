@@ -1320,12 +1320,15 @@ task suffixArray {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "ubuntu:22.04"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
 	command <<<
-		for knownsite in $(jq -r '.[]' ~{write_json(array)}); do
+
+		readarray -d '' KNOWNSITES < <(jq -j '.[] | . + "\u0000"' ~{write_json(array)})
+
+		for knownsite in "${KNOWNSITES[@]}"; do
 			echo $knownsite"~{suffix}"
 		done
 	>>>
