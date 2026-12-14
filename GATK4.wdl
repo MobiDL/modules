@@ -1304,7 +1304,7 @@ task variantFiltration  {
 			mkdir -p $(dirname ~{outputVcf})
 		fi
 
-		readarray -d '' FILTERS < <(jq -j '.[] | "--filter-name\u0000" + .left + "\u0000--filter-expression\u0000" + .right + "\u0000"' ~{pairs})
+		readarray -d '' FILTERS < <(jq -j 'to_entries[] | "--filter-name\u0000" + .key + "\u0000--filter-expression\u0000" + .value + "\u0000"' ~{pairs})
 		
 		~{path_exe} VariantFiltration \
 			--variant ~{vcf} \
