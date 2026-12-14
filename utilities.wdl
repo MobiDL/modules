@@ -1509,7 +1509,7 @@ task anacoreUtilsMergeVCFCallers {
 			mkdir -p $(dirname "~{OutputFile}")
 		fi
 
-		"~{path_exe}" \
+		python "~{path_exe}" \
 			-c ~{sep=' ' callerS} \
 			-i ~{sep=' ' vcfS} \
 			-o "~{OutputFile}"
