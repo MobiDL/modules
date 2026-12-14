@@ -1325,7 +1325,7 @@ task suffixArray {
 
 
 	command <<<
-		for knownsite in $(jq -r '.[]' ~{write_json(array)}); do
+		for knownsite in ~{sep=" " array}; do
 			echo $knownsite"~{suffix}"
 		done
 	>>>
