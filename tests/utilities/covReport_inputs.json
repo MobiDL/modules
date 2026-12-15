@@ -4,7 +4,7 @@
   "geneFile": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/quality/listeGene_covReport.txt",
   "genomeVersion": "hg38",
   "covReportDir": "/bioinfo/softs/CovReport2/",
-  "apptainer_img": "covReport_2",
+  "apptainer_img": "/bioinfo/apptainer_sif/covReport_2.sif",
   "threads": 1,
   "memory": 2500
 }
