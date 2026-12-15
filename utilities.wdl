@@ -1370,6 +1370,7 @@ task covReport {
 		String path_exe = "java"
 		String covReportDir
 		String covReportJar = "CovReport2.jar"
+		String xvfbArgs = "-a"  # Required otherwise 'xvfb-run' error
 
 		String genomeVersion
 		File geneFile
@@ -1398,7 +1399,7 @@ task covReport {
 			mkdir -p $(dirname "~{OutputFile}")
 		fi
 
-		xvfb-run "~{path_exe}" -jar "~{covReportDir}/~{covReportJar}" \
+		xvfb-run ~{xvfbArgs} "~{path_exe}" -jar "~{covReportDir}/~{covReportJar}" \
 			-i "~{bam}" \
 			-r "~{refSeqFile}" \
 			-g "~{geneFile}" \
