@@ -1,4 +1,5 @@
 {
+  "name": "sample",
   "bam": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bam/sample.bam",
   "bamIndex": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/bam/sample.bam.bai",
   "geneFile": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/quality/listeGene_covReport.txt",
