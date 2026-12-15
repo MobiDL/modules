@@ -1,7 +1,6 @@
 {
   "vcfS": ["https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/vcf/hc.vcf.gz", "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/vcf/dv.vcf.gz"],
   "path_exe": "mergeVCFCallers.py",
-  "apptainer_img": "/bioinfo/apptainer_sif/anacore-utils_3.6.0.sif",
   "threads": 1,
   "memory": 2500
 }
