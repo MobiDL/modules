@@ -1,6 +1,9 @@
 # /!\ Before running tests: isolate task in 'temp.wdl'
 # /!\ For 'special' tests to work, have to use 'pytest --kwd --basetemp=/tmp'
-# /!\ To use local sing img, miniWDL expect 'docker___' prefix in filename and 'image_cache' defined in 'apptainer.cfg'
+# /!\ To use local sing img, miniWDL expects:
+#     * 'image_cache' defined in '{slurm_,}apptainer.cfg'
+#     * 'docker___' prefix in filename of real img (eg: 'docker___covReport_2.sif')
+#     * 'container' runtime without '.sif' nor 'docker___' prefix (eg: 'covReport:2')
 
 
 - name: utilities multiQC
