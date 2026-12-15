@@ -1304,7 +1304,7 @@ task variantFiltration  {
 			mkdir -p $(dirname ~{outputVcf})
 		fi
 
-		readarray -d '' FILTERS < <(jq -j '.[] | "--filter-name\u0000" + .left + "\u0000--filter-expression\u0000" + .right + "\u0000"' ~{pairs})
+		readarray -d '' FILTERS < <(jq -j 'to_entries[] | "--filter-name\u0000" + .key + "\u0000--filter-expression\u0000" + .value + "\u0000"' ~{pairs})
 		
 		~{path_exe} VariantFiltration \
 			--variant ~{vcf} \
@@ -1713,4 +1713,69 @@ task collectMultipleMetrics {
 			File qualityDistributionMetricsTxt = "~{OutPrefix}.quality_distribution_metrics"
 			File qualityDistributionMetricsPdf = "~{OutPrefix}.quality_distribution.pdf"
 		}
+}
+
+task updateVCFSequenceDictionary {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "gatk"
+
+		File refFasta
+		File refFai = refFasta + ".fai"  # Required by tool
+		File refDict  # Required by tool
+		File vcf
+		Boolean replaceDict = false
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
+		String subStringReplace = ""
+		String suffix = ".ref_updated.vcf"
+
+		Int threads = 1
+		Int memory = 2400
+		String apptainer_img = "gatk4:4.6.1.0"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(vcf),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		export LANG=en_US.UTF-8
+		export LC_ALL=en_US.UTF-8
+		export LC_TIME=en_US.UTF-8     # ensure english date format
+
+		# Intermediate VCF before -> leave it in cromwell-exec dir (= ".")
+		"~{path_exe}" UpdateVCFSequenceDictionary \
+			~{true="--replace true" false="" replaceDict} \
+			-R "~{refFasta}" \
+			-V "~{vcf}" \
+			-O "./~{baseName}.ref_updated_unsorted.vcf"
+
+		"~{path_exe}" SortVcf \
+			-I "~{baseName}.ref_updated_unsorted.vcf" \
+			-O "~{OutputFile}"
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
 }
