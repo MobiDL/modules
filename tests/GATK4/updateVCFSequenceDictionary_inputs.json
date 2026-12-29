@@ -1,0 +1,10 @@
+{
+  "vcf": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/vcf/sample.pileupCall.vcf",
+  "refFasta": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.fa",
+  "refFai": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.fa.fai",
+  "refDict": "https://github.com/MobiDL/tests_dataset/raw/refs/heads/main/smallest/fasta/chr.dict",
+  "replaceDict": true,
+  "apptainer_img": "quay.io/biocontainers/gatk4:4.6.2.0--py310hdfd78af_1",
+  "threads": 1,
+  "memory": 2500
+}

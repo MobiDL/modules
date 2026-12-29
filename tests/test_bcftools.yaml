@@ -43,3 +43,13 @@
       #md5sum: Cannot checksum VCF file
     - path: out-miniwdl/out/outputidx/sample.pileupCall.view.vcf.gz.tbi
       #md5sum: Cannot checksum VCF file
+
+- name: bcftools stats
+  tags:
+    - task_level
+    - bcftools
+    - stats
+  command: bash -c "mod=bcftools tsk=stats && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
+  files:
+    - path: out-miniwdl/out/outputFile/sample.hc.stats.txt
+      md5sum: 3270c0e1324302439fb171efdbfb67d5

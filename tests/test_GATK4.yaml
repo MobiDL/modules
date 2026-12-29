@@ -50,3 +50,13 @@
     - path: out-miniwdl/out/qualityDistributionMetricsTxt/sample_multiple_metrics.quality_distribution_metrics
     - path: out-miniwdl/out/qualityDistributionMetricsPdf/sample_multiple_metrics.quality_distribution.pdf
       # md5sum: Cannot checksum cuz date inside file
+
+- name: GATK4 updateVCFSequenceDictionary
+  tags:
+    - task_level
+    - gatk4
+    - updateVCFSequenceDictionary
+  command: bash -c "mod=GATK4 tsk=updateVCFSequenceDictionary && miniwdl run -d out-miniwdl/. --no-cache --verbose --no-quant-check --cfg tests/slurm_apptainer.cfg --input tests/$mod/${tsk}_inputs.json --task $tsk ${mod}.wdl"
+  files:
+    - path: out-miniwdl/out/outputFile/sample.pileupCall.ref_updated.vcf
+      # md5sum: Cannot checksum VCF

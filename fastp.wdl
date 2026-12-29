@@ -114,15 +114,15 @@ task fastp {
 			--out1 "~{outputBase}.R1.fq.gz" \
 			--out2 "~{outputBase}.R2.fq.gz" \
 			--report_title "~{baseName}" \
-			--json "~{outputBase}.json" \
-			--html "~{outputBase}.html"
+			--json "~{outputBase}_fastp.json" \
+			--html "~{outputBase}_fastp.html"
     >>>
 
 	output {
 		File FastpR1 = "~{outputBase}.R1.fq.gz"
 		File FastpR2 = "~{outputBase}.R2.fq.gz"
-		File fastpJson = "~{outputBase}.json"
-		File fastpHtml = "~{outputBase}.html"
+		File fastpJson = "~{outputBase}_fastp.json"
+		File fastpHtml = "~{outputBase}_fastp.html"
 	}
 
 	runtime {

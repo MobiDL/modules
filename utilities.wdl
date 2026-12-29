@@ -1320,12 +1320,15 @@ task suffixArray {
 
 		Int threads = 1
 		Int memory = 2400
-		String apptainer_img = "ubuntu:22.04"
+		String apptainer_img = "gatk4:4.6.1.0"
 	}
 
 
 	command <<<
-		for knownsite in $(jq -r '.[]' ~{write_json(array)}); do
+
+		readarray -d '' KNOWNSITES < <(jq -j '.[] | . + "\u0000"' ~{write_json(array)})
+
+		for knownsite in "${KNOWNSITES[@]}"; do
 			echo $knownsite"~{suffix}"
 		done
 	>>>
@@ -1367,6 +1370,7 @@ task covReport {
 		String path_exe = "java"
 		String covReportDir
 		String covReportJar = "CovReport2.jar"
+		String xvfbArgs = "-a"  # Required otherwise 'xvfb-run' error
 
 		String genomeVersion
 		File geneFile
@@ -1395,7 +1399,7 @@ task covReport {
 			mkdir -p $(dirname "~{OutputFile}")
 		fi
 
-		xvfb-run "~{path_exe}" -jar "~{covReportDir}/~{covReportJar}" \
+		xvfb-run ~{xvfbArgs} "~{path_exe}" -jar "~{covReportDir}/~{covReportJar}" \
 			-i "~{bam}" \
 			-r "~{refSeqFile}" \
 			-g "~{geneFile}" \
@@ -1427,10 +1431,11 @@ task multiQC {
 	input {
 		String path_exe = "multiqc"
 
-		String inputPath
+		String? inputPath
+		Array[File]? inputFiles
 		Boolean overwriteExisting = false  # WARN: MobiDL v1 use 'true' here
 		File? configFile  # If provided, run ONLY 'custom' metrix
-		Array[File?] tasksOut  # To force exec after given tasks
+		Array[File]? tasksOut  # To force exec after given tasks
 
 		String outputPath  = "."
 		String subdir = ""
@@ -1455,7 +1460,60 @@ task multiQC {
 			~{true="--force" false="" overwriteExisting} \
 			--filename "~{name}~{suffix}" \
 			--outdir "~{outputPath}/" \
-			"~{inputPath}/"
+			~{sep=" " inputFiles} \
+			~{inputPath + "/"}
+
+	>>>
+
+	runtime {
+		cpu: threads
+		requested_memory_mb_per_core: memory
+		container: "~{apptainer_img}"
+	}
+
+	output {
+		File outputFile = "~{OutputFile}"
+	}
+}
+
+task anacoreUtilsMergeVCFCallers {
+	meta {
+		author: "David BAUX"
+		email: "d-baux(at)chu-montpellier.fr"
+		version: "0.0.1"
+		date: "2023-09-04"
+	}
+	input {
+		String path_exe = "anacoreUtilsMergeVCFCallersMobiDL.py"
+
+		Array[File] vcfS
+		Array[String] callerS = ["HaplotypeCaller", "DeepVariant"]
+
+		String outputPath = "."
+		String subdir = ""
+		String? name
+		String subString = "\\.(vcf|bcf)(\\.gz)?$"
+		String subStringReplace = ""
+		String suffix = ".merged.vcf"
+
+		Int threads = 1
+		Int memory = 2400
+		String apptainer_img = "anacore-utils:3.6.0"
+	}
+
+	String? baseName = if defined(name) then name else sub(basename(vcfS[0]),subString,subStringReplace)
+	String OutputFile = "~{outputPath}/~{subdir}/~{baseName}~{suffix}"
+
+	command <<<
+
+		if [[ ! -d $(dirname "~{OutputFile}") ]]; then
+			mkdir -p $(dirname "~{OutputFile}")
+		fi
+
+		python "~{path_exe}" \
+			-c ~{sep=' ' callerS} \
+			-i ~{sep=' ' vcfS} \
+			-o "~{OutputFile}"
 
 	>>>
 
